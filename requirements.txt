@@ -1,0 +1,5 @@
+ultralytics>=8.3      # YOLOv8-pose + ByteTrack + object detection (pulls in torch)
+numpy
+scikit-learn
+opencv-python
+# torch is installed by ultralytics; it is only needed for the optional GRU model (train.py --backend gru)

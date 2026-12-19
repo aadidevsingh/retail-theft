@@ -1,0 +1,5 @@
+# Enough for: selftest.py, demo_video.py, tests/, train.py --backend gbm, evaluate.py, detect.py --mode rules
+# on pre-extracted poses. (Reading video + live detection also needs ultralytics: see requirements.txt)
+numpy
+scikit-learn
+opencv-python
