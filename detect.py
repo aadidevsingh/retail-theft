@@ -13,6 +13,14 @@ went into the pocket and came out with no visible item"). Without it, item statu
 Store layout: --zones zones.json (checkout / exit / restricted / watch / staff_area, see rtd/zones.py) adds
 "left without stopping at checkout", "entered the stockroom" and mutes staff.  Privacy: --privacy decides what
 saved evidence shows (default: other people's faces are pixelated).  --webhook posts each alert to staff.
+
+StoreScan (rtd/storescan.py, the store-wide "unusual for THIS store" radar) runs in the same live loop:
+  --storescan-learn store_profile.json   learn what normal looks like from this footage (ordinary shoppers,
+                                         no theft labels needed) and save the aggregate profile on exit.
+  --storescan-profile store_profile.json sweep against a learned profile: findings are printed, logged to
+                                         alerts/storescan.jsonl, posted to --webhook, listed on the --twin
+                                         panel, and a security finding on a person corroborates their theft
+                                         alert as an `unusual_for_store` cue.  "Unusual" is not "wrong".
 --twin appends a top-down store-twin panel (people as risk-coloured dots over the zone map, recent alerts
 listed; see rtd/twin.py) to the right of the annotated frame in --save-video / --show output.
 
@@ -32,9 +40,10 @@ from rtd.cues import CueConfig
 from rtd.draw import skeleton_overlay
 from rtd.evidence import make_storyboard
 from rtd.monitor import TheftMonitor
-from rtd.notify import alert_payload, notify_async
+from rtd.notify import alert_payload, finding_payload, notify_async
 from rtd.pose import FrameSource, PoseTracker
 from rtd.privacy import MODES, apply_privacy
+from rtd.storescan import StoreProfile, StoreScanner
 from rtd.textutil import wrap_px
 from rtd.twin import append_panel, render_twin
 from rtd.zones import Scene
@@ -90,6 +99,12 @@ def main():
     ap.add_argument("--cooldown", type=float, default=30.0, help="seconds between alerts for the same person")
     ap.add_argument("--cue-config", default=None, help="JSON overriding behaviour thresholds (python -m rtd.cues > cues.json)")
     ap.add_argument("--zones", default=None, help="store layout JSON: checkout / exit / restricted / watch / staff_area")
+    ap.add_argument("--storescan-profile", default=None,
+                    help="StoreScan profile JSON learned from normal footage: sweep for what is unusual for this store "
+                         "(findings logged to <alerts-dir>/storescan.jsonl; security findings corroborate theft alerts)")
+    ap.add_argument("--storescan-learn", default=None,
+                    help="learn a StoreScan profile from this (ordinary) footage and save it to this path on exit; "
+                         "cannot be combined with --storescan-profile")
     ap.add_argument("--privacy", choices=MODES, default="blur-others",
                     help="what saved evidence shows: raw video, other people's faces pixelated (default), all faces pixelated, or skeletons only")
     ap.add_argument("--webhook", default=None, help="POST every alert to this URL (any endpoint, or a Slack incoming webhook)")
@@ -104,6 +119,16 @@ def main():
                          "to the right of the annotated frame in --save-video / --show output")
     ap.add_argument("--device", default="cpu", help="'cpu' or 'cuda:0'")
     args = ap.parse_args()
+    if args.storescan_profile and args.storescan_learn:
+        ap.error("--storescan-profile (scan against a learned profile) and --storescan-learn (learn one from "
+                 "this footage) cannot be combined: learn first on ordinary footage, then scan with the result")
+    profile = None
+    if args.storescan_profile:
+        if not Path(args.storescan_profile).exists():
+            raise SystemExit(f"No StoreScan profile at {args.storescan_profile}. Learn one first: run on ordinary "
+                             f"footage with --storescan-learn {args.storescan_profile}, then scan with "
+                             f"--storescan-profile {args.storescan_profile}.")
+        profile = StoreProfile.load(args.storescan_profile)
 
     scorer, thr, win, fps, uses_flags = None, 0.5, 32, args.fps, False
     if args.mode in ("model", "both"):
@@ -128,18 +153,37 @@ def main():
         from rtd.objects import HeldItemDetector
         items = HeldItemDetector(args.object_weights, device=args.device, custom_classes=args.custom_objects)
     scene = Scene.from_json(args.zones, src.size) if args.zones else None
+    scanner = None
+    if profile is not None:
+        if tuple(profile.frame_size) != tuple(src.size):
+            print(f"[WARNING] StoreScan profile was learned at {profile.frame_size[0]}x{profile.frame_size[1]} but this "
+                  f"source is {src.size[0]}x{src.size[1]}: zone/floor positions in the profile may not line up. "
+                  f"Re-learn at this resolution if the camera or framing changed.")
+        # a profile carries the zone map it was learned with; --zones only fills in when it has none
+        scanner = StoreScanner(profile, scene=scene, frame_size=src.size)
+        cov = profile.coverage()
+        print(f"[info] StoreScan scanning against {args.storescan_profile}: {cov['hours']}h of normal footage, "
+              f"{cov['people']} people, checks active: {', '.join(cov['scored_distributions']) or 'none yet (person-down still works)'}"
+              + (f"; still thin: {', '.join(cov['thin_distributions'])}" if cov["thin_distributions"] else ""))
+    elif args.storescan_learn:
+        scanner = StoreScanner(None, scene=scene, frame_size=src.size)   # learning: only observes, never findings
+        print(f"[info] StoreScan learning what normal looks like for this store; profile will be saved to "
+              f"{args.storescan_learn} on exit (use ordinary footage, the longer the better)")
     monitor = TheftMonitor(scorer, fps=src.fps, win=win, threshold=thr, min_consecutive=args.min_consecutive,
                            cooldown_s=args.cooldown, use_rules=use_rules, rule_threshold=args.rule_threshold, flag_features=uses_flags,
-                           cue_cfg=CueConfig.from_json(args.cue_config) if args.cue_config else None, scene=scene)
+                           cue_cfg=CueConfig.from_json(args.cue_config) if args.cue_config else None, scene=scene,
+                           scanner=scanner)
 
     alerts_dir = Path(args.alerts_dir)
     alerts_dir.mkdir(parents=True, exist_ok=True)
     preroll = deque(maxlen=max(1, int(args.preroll * src.fps)))   # (time, raw frame, detections) kept for evidence
     writer, flagged, announced = None, {}, set()
     recent_alerts = deque(maxlen=6)   # headlines for the --twin panel, newest last
+    recent_findings = deque(maxlen=6)   # StoreScan findings for the --twin panel, newest last
+    storescan = "scanning" if profile is not None else "learning" if args.storescan_learn else "off"
     print(f"Running: mode={'model+rules' if scorer is not None and use_rules else 'model' if scorer is not None else 'rules'}"
           f"  held-items={'on' if items else 'off (item status will be unknown)'}  zones={'on' if scene else 'off'}"
-          f"  privacy={args.privacy}  twin={'on' if args.twin else 'off'}  fps={src.fps:.1f}   (Ctrl+C / 'q' to stop)")
+          f"  storescan={storescan}  privacy={args.privacy}  twin={'on' if args.twin else 'off'}  fps={src.fps:.1f}   (Ctrl+C / 'q' to stop)")
 
     def safe(frame, dets, flagged_ids):
         """A copy of the frame that is safe to save, under the chosen privacy mode (zones drawn on top)."""
@@ -157,6 +201,17 @@ def main():
             for tid in sorted(monitor.staff_ids - announced):
                 announced.add(tid)
                 print(f"[info] t={t:.1f}s person #{tid} spent time in a staff area: treated as staff, alerts muted for them")
+            for f in monitor.new_findings:   # StoreScan findings that opened this frame (anomalies, not accusations)
+                recent_findings.append(f)
+                who = f"person #{f.track_id} " if f.track_id is not None else ""
+                print(f"\n[STORESCAN] t={t:6.1f}s  {f.priority}  {f.id}  {f.category}/{f.kind}  {who}at {f.area}: {f.text}")
+                print("  unusual for this store is not proof of anything; a human should look")
+                with open(alerts_dir / "storescan.jsonl", "a") as fh:
+                    fh.write(json.dumps({"wall_time": time.strftime("%Y%m%d_%H%M%S"), "video_time_s": round(t, 2),
+                                         "camera": args.camera, **f.to_dict(),
+                                         "status": "needs_human_review"}) + "\n")
+                if args.webhook:
+                    notify_async(args.webhook, finding_payload(f, args.camera), args.webhook_format)
             for a in alerts:
                 flagged[a.track_id] = t
                 recent_alerts.append(f"{a.incident_id} {a.priority} #{a.track_id}: {a.headline}")
@@ -214,7 +269,7 @@ def main():
                     panel = render_twin((frame.shape[1], frame.shape[0]),
                                         [{"track_id": d.track_id, "box": d.box, "risk": scores.get(d.track_id),
                                           "alerted": d.track_id in now_flagged} for d in dets],
-                                        zones=scene, findings=list(recent_alerts),
+                                        zones=scene, findings=list(recent_findings), alerts=list(recent_alerts),
                                         panel_size=(panel_w, vis.shape[0]), time_s=t)
                     vis = append_panel(vis, panel)
                 if args.save_video:
@@ -229,6 +284,23 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        if scanner is not None and scanner.learning:   # also on Ctrl+C: a partial baseline still beats none
+            try:
+                learned = scanner.build_profile()
+                out = Path(args.storescan_learn)
+                out.parent.mkdir(parents=True, exist_ok=True)
+                learned.save(out)
+                cov = learned.coverage()
+                print(f"[info] StoreScan profile saved to {out}: {cov['hours']}h of footage, {cov['people']} people, "
+                      f"checks active: {', '.join(cov['scored_distributions']) or 'none yet'}"
+                      + (f"; still thin (learn longer): {', '.join(cov['thin_distributions'])}" if cov["thin_distributions"] else "")
+                      + f". Scan with: --storescan-profile {out}")
+            except Exception as e:   # never let profile-saving mask why the loop actually ended
+                print(f"[WARNING] could not save the learned StoreScan profile to {args.storescan_learn}: {e}")
+        elif scanner is not None:
+            print(f"[info] StoreScan findings this run: {scanner.summary() or 'none'} "
+                  f"(logged to {alerts_dir / 'storescan.jsonl'})" if scanner.history else
+                  "[info] StoreScan findings this run: none")
         if writer:
             writer.release()
         if args.show:  # headless OpenCV builds (servers, Docker) have no windows: never touch them unless asked

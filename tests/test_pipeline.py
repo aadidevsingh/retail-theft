@@ -260,3 +260,67 @@ def test_evaluate_accepts_a_zone_map():
     (d / "zones.json").write_text(json.dumps(STORE))
     out = _cli("evaluate.py", "--poses", d / "poses", "--mode", "rules", "--zones", d / "zones.json")
     assert "per camera-hour" in out
+
+
+# ------------------------------------------------------------------------------- StoreScan in the live path
+def test_detect_storescan_learns_a_profile_from_ordinary_footage():
+    from rtd.storescan import StoreProfile
+    d = Path(tempfile.mkdtemp())
+    _write_video(d / "in.mp4", 170)
+    normal = {1: synth_track("normal", 170, np.random.default_rng(1), with_bag=True)}
+    with _patched_yolo([normal]):
+        out = _run_script("detect.py", ["--source", d / "in.mp4", "--mode", "rules",
+                                        "--storescan-learn", d / "profiles/store_profile.json",
+                                        "--alerts-dir", d / "alerts", "--fps", 10])
+    assert "storescan=learning" in out and "StoreScan profile saved to" in out
+    prof = StoreProfile.load(d / "profiles/store_profile.json")   # parent dir created, profile round-trips
+    assert prof.frame_size == (160, 120) and prof.people == 1 and prof.hours > 0
+    assert not (d / "alerts/storescan.jsonl").exists()            # learning only observes: no findings
+
+
+def test_detect_storescan_profile_reports_logs_and_webhooks_findings():
+    import time
+    from test_groups_assess_privacy import _Hook, _server
+    from rtd.scan_scenarios import collapse
+    from rtd.scenarios import STORE
+    from rtd.storescan import StoreProfile
+    d = Path(tempfile.mkdtemp())
+    kp, held, bag = collapse(0, 600)
+    n = 374                                                       # the person is present (non-NaN) for 374 frames
+    _write_video(d / "in.mp4", n, size=(1280, 720))
+    (d / "zones.json").write_text(json.dumps(STORE))
+    # person_down needs no baseline, so an empty-but-valid profile still sweeps for it
+    StoreProfile((1280, 720), (8, 6), 1.0, 100, {}, {}, {}, {}).save(d / "store_profile.json")
+    srv, url = _server()
+    _Hook.got.clear()
+    with _patched_yolo([{100: (kp[:n], held[:n], bag[:n])}], recenter=False):
+        out = _run_script("detect.py", ["--source", d / "in.mp4", "--mode", "rules", "--zones", d / "zones.json",
+                                        "--storescan-profile", d / "store_profile.json", "--twin",
+                                        "--save-video", d / "annotated.mp4",
+                                        "--webhook", url, "--camera", "aisle-cam",
+                                        "--alerts-dir", d / "alerts", "--fps", 10])
+    for _ in range(30):
+        if _Hook.got:
+            break
+        time.sleep(0.1)
+    srv.shutdown()
+    assert "storescan=scanning" in out and "[STORESCAN]" in out and "person_down" in out
+    assert "lying on the floor" in out and "not proof of anything" in out
+    rows = [json.loads(l) for l in (d / "alerts/storescan.jsonl").read_text().splitlines()]
+    assert rows and rows[0]["kind"] == "person_down" and rows[0]["category"] == "safety"
+    assert rows[0]["priority"] == "P1" and rows[0]["track_id"] == 100
+    assert rows[0]["status"] == "needs_human_review" and rows[0]["camera"] == "aisle-cam"
+    assert _Hook.got and _Hook.got[0]["event"] == "store_anomaly" and _Hook.got[0]["kind"] == "person_down"
+    assert (d / "annotated.mp4").exists()                         # --twin path ran with findings to list
+
+
+def test_detect_storescan_flags_are_validated_before_the_source_opens():
+    d = Path(tempfile.mkdtemp())
+    for argv, want in ((["--storescan-profile", d / "p.json", "--storescan-learn", d / "p.json"], "cannot be combined"),
+                       (["--storescan-profile", d / "missing.json"], "No StoreScan profile")):
+        try:
+            with contextlib.redirect_stderr(io.StringIO()) as err:   # argparse errors go to stderr
+                _run_script("detect.py", ["--source", d / "does-not-exist.mp4", "--mode", "rules", *argv])
+            raise AssertionError("expected SystemExit")
+        except SystemExit as e:
+            assert want in str(e) or want in err.getvalue(), (want, e, err.getvalue())
