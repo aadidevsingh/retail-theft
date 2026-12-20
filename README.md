@@ -31,7 +31,7 @@ python scenarios.py gallery --out gallery.mp4     # ~6-minute video tour of 12 s
 python scenarios.py run                           # the matrix below: 23 situations, what the system does in each
 python demo_video.py                              # two-person demo with live behaviour panel (--scenario bag for the bag one)
 python selftest.py                                # whole pipeline on synthetic people
-python tests/run_tests.py                         # 146 tests (pytest also works if installed)
+python tests/run_tests.py                         # 149 tests (pytest also works if installed)
 ```
 
 ## What it notices
@@ -105,8 +105,21 @@ corroborating cue. The learned profile is only aggregate numbers (distributions,
 no images, skeletons or identities — so it can be shared and version-controlled. A short baseline makes the
 scanner deliberately more conservative, and a check only activates once it has enough normal observations.
 
-StoreScan is currently a library API (no `detect.py` flag yet): learn a profile from recorded tracks, then hand a
-scanner to the monitor alongside the usual cues.
+StoreScan runs in the live `detect.py` loop. Learn a profile from ordinary footage first (no theft labels,
+the longer the better; it is saved on exit, including on Ctrl+C), then scan against it:
+
+```bash
+python detect.py --source normal_day.mp4 --zones zones.json --storescan-learn store_profile.json
+python detect.py --source rtsp://camera/stream --held-items --zones zones.json \
+    --storescan-profile store_profile.json --twin --webhook https://...
+```
+
+While scanning, every finding that opens is printed, appended to `alerts/storescan.jsonl`, posted to
+`--webhook` (as a `store_anomaly` event) and listed on the `--twin` panel; a security finding on a person
+also corroborates their theft alert as an `unusual_for_store` cue. The profile carries the zone map and
+frame size it was learned with (`--zones` only fills in when it has none), and `detect.py` warns if the
+source resolution differs from the profile's. Learning and scanning cannot be combined in one run.
+The library API is still there for recorded tracks:
 
 ```python
 from rtd.storescan import StoreScanner
@@ -223,9 +236,10 @@ Tune behaviour thresholds without code: `python -m rtd.cues > cues.json`, edit, 
 Models trained with `--held-items` data must be run with `--held-items`; checkpoints record this and the tools warn on a mismatch.
 
 ## Testing: what is and isn't covered
-`python tests/run_tests.py` runs 146 tests: features, cues (detector flicker, bag-carrying, phone look-alikes, "never claim empty
+`python tests/run_tests.py` runs 149 tests: features, cues (detector flicker, bag-carrying, phone look-alikes, "never claim empty
 without a detector"), zones, group cues, assessment, alert quality, storyboard + report, privacy, webhooks, StoreScan (learning from
-synthetic normal days, injected anomalies, false findings on held-out normal days, its corroborating cue in the monitor), the reviewer
+synthetic normal days, injected anomalies, false findings on held-out normal days, its corroborating cue in the monitor,
+and the live `detect.py --storescan-learn` / `--storescan-profile` path: profile saved, finding printed/logged/webhooked), the reviewer
 corroboration gating (pocket-only shoppers never alert; pocket + crouch/scan/pick-then-pocket do), the reviewer
 feedback loop (precision, the bounded threshold heuristic, outcomes on the review page, the `review.py` CLI), the store-twin panel
 (including `detect.py --twin --save-video`), the 23-scenario matrix (incl. crowds and a speed guard), and the **real command-line
@@ -270,4 +284,4 @@ Everything measured here is on synthetic people: it shows the logic works, **not
 | `rtd/scenarios.py`, `rtd/synth.py` | scenario library (incl. crowds), synthetic people |
 | `rtd/draw.py`, `rtd/render.py` | dressed people, items, bags and a drawn store; scenario video + alert card |
 | `rtd/data.py`, `rtd/metrics.py`, `rtd/textutil.py` | windowing/labels/splits, thresholds, text helper |
-| `tests/` | 146 tests; `python tests/run_tests.py` |
+| `tests/` | 149 tests; `python tests/run_tests.py` |

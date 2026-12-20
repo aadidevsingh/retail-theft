@@ -27,5 +27,6 @@ python scenarios.py matrix    # 23 documented scenarios
 ## Good first issues
 
 - Run the detector on normal (no-theft) footage and report false alerts/hour.
-- Wire StoreScan findings into the live `detect.py` path as a corroborator.
+- Learn a StoreScan profile (`detect.py --storescan-learn`) on normal footage from a real store and report
+  how often findings fire there, and whether they were worth a look.
 - Exit-without-checkout corroboration using zone sequences.
