@@ -34,8 +34,9 @@ def run_manifest(manifest, detector, out_path):
                     raise ValueError(
                         f"detector alert for clip '{clip.id}' must be a mapping "
                         f"with 'time_s', got {alert!r}")
+                # Tags go last: a detector alert must not spoof its clip.
                 fh.write(json.dumps(
-                    {"clip_id": clip.id, "label": clip.label, **alert}) + "\n")
+                    {**alert, "clip_id": clip.id, "label": clip.label}) + "\n")
                 count += 1
             per_clip[clip.id] = count
     return {"clips": len(manifest.clips),
