@@ -45,7 +45,8 @@ def load_videos(pose_dir):
         last = max((t[1][-1] for t in tracks.values()), default=0)
         videos.append({"name": str(d["video"]), "label": int(d["label"]), "fps": fps, "tracks": tracks,
                        "frame_wh": tuple(int(v) for v in d["frame_wh"]) if "frame_wh" in d.files else None,
-                       "duration": (int(last) + 1) / fps})
+                       "duration_estimated": "frame_count" not in d,
+                       "duration": int(d.get("frame_count", int(last) + 1)) / fps})
     return videos
 
 
@@ -83,6 +84,25 @@ def trigger_of(alert):
     return max(alert.cues, key=lambda c: c.severity).kind if alert.cues else "model_only"
 
 
+def match_events(incidents, alerts, before, after):
+    """Maximize one-to-one matches, then minimize total distance to onset."""
+    from scipy.optimize import linear_sum_assignment
+
+    if not incidents or not alerts:
+        return []
+    distance = np.full((len(incidents), len(alerts)), np.inf)
+    for i, (start, end, track) in enumerate(incidents):
+        for j, alert in enumerate(alerts):
+            if (track is None or track == alert.track_id) and start - before <= alert.time_s <= end + after:
+                distance[i, j] = abs(alert.time_s - start)
+    valid = np.isfinite(distance)
+    # One invalid edge costs more than every valid edge in an assignment combined.
+    penalty = (distance[valid].max(initial=0) + 1) * min(distance.shape)
+    rows, cols = linear_sum_assignment(np.where(valid, distance, penalty))
+    return [(i, j) for i, j in zip(rows, cols) if valid[i, j]]
+
+
+
 def score(results, ann, tol_before=3.0, tol_after=3.0):
     """results: list of (video, alerts). Returns the metrics dict."""
     n_inc = caught = 0
@@ -93,22 +113,21 @@ def score(results, ann, tol_before=3.0, tol_after=3.0):
         total_h += video["duration"] / 3600
         normal_h += video["duration"] / 3600 if video["label"] == 0 else 0
         main = [a for a in alerts if not a.is_update]
-        used = set()
-        for a, b, trk in incidents_for(video, ann):
-            n_inc += 1
-            hits = [x for x in main if a - tol_before <= x.time_s <= b + tol_after
-                    and (trk is None or x.track_id == trk)]
-            if hits:
-                caught += 1
-                delays.append(min(h.time_s for h in hits) - a)
-                used.update(id(h) for h in hits)
-        for x in main:
-            if id(x) not in used:
+        incidents = incidents_for(video, ann)
+        n_inc += len(incidents)
+        pairs = match_events(incidents, main, tol_before, tol_after)
+        caught += len(pairs)
+        delays.extend(main[j].time_s - incidents[i][0] for i, j in pairs)
+        used = {j for _, j in pairs}
+        for j, x in enumerate(main):
+            if j not in used:
                 n_false += 1
                 n_false_normal += video["label"] == 0
                 false_by[trigger_of(x)] += 1
                 false_by_video[video["name"]] += 1
     return {
+        "weak_positive_clips": sum(1 for v, _ in results if v["label"] and not ann.get(v["name"])),
+        "main_alerts": caught + n_false,
         "videos": len(results), "footage_hours": total_h, "normal_footage_hours": normal_h,
         "incidents": n_inc, "caught": caught, "recall": caught / n_inc if n_inc else float("nan"),
         "median_delay_s": float(np.median(delays)) if delays else float("nan"),
@@ -229,8 +248,8 @@ def main():
         if m["false_by_trigger"]:
             print("  false alerts by trigger:", m["false_by_trigger"])
             print("  videos with most false alerts:", m["worst_videos"])
-        if not ann and any(v["label"] == 1 for v in videos):
-            print("  note: no --annotations, so theft clips count as one whole-clip incident (recall is optimistic)")
+        if m["weak_positive_clips"]:
+            print("  note: some annotations missing, so unannotated theft clips count as one whole-clip incident (recall is optimistic)")
         result = m
     if args.out:
         Path(args.out).write_text(json.dumps(result, indent=2, default=float))

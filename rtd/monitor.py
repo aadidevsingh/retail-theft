@@ -15,6 +15,7 @@ automatic action. A per-person cooldown prevents spam.
 """
 from __future__ import annotations
 
+from uuid import uuid4
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Callable
@@ -139,6 +140,7 @@ class TheftMonitor:
         self.track_cues = track_cues  # False: skip cue extraction unless an alert needs it (faster batch evaluation)
         self.flag_features = flag_features  # False: model was trained pose-only, so don't feed it item/bag flags
         self.scene, self.groups, self.group_cfg, self.group_ttl_s = scene, groups, group_cfg, group_ttl_s
+        self._run_id = uuid4().hex[:16]
         self._incident_n = 0
         self.scanner = scanner            # optional StoreScan (rtd/storescan.py): the store-wide anomaly radar
         self.new_findings: list = []      # StoreScan findings that opened during the latest update
@@ -295,7 +297,7 @@ class TheftMonitor:
         shown = [c for c in cues if c.severity >= 0.3 or (hid and c.kind == "item_picked")]
         if not is_update or not tr.incident:
             self._incident_n += 1
-            tr.incident = f"INC-{self._incident_n:03d}"
+            tr.incident = f"INC-{self._run_id}-{self._incident_n:03d}"
         at = [w for w in where if w not in headline]   # don't repeat a zone the headline already names
         summary = f"Person #{tid}: {headline}" + (f" (at {', '.join(at)})" if at else "")
         return Alert(tid, t_sec, None if tr.ema is None else float(tr.ema), tr.box, source, risk, shown, headline, lines,

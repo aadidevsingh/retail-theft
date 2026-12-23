@@ -1,9 +1,9 @@
 """
 Record what a human reviewer decided about each incident, and see how precise the alerts really are.
 
-    python review.py record INC-001 confirmed --alerts-dir alerts --reviewer sam --note "item in pocket, left without paying"
-    python review.py record INC-002 innocent  --alerts-dir alerts --note "own phone, paid at self-checkout"
-    python review.py record INC-003 unsure    --alerts-dir alerts
+    python review.py record INC-1a2b3c4d5e6f7890-001 confirmed --alerts-dir alerts --reviewer sam --note "item in pocket, left without paying"
+    python review.py record INC-1a2b3c4d5e6f7890-002 innocent  --alerts-dir alerts --note "own phone, paid at self-checkout"
+    python review.py record INC-1a2b3c4d5e6f7890-003 unsure    --alerts-dir alerts
     python review.py list    --alerts-dir alerts     # latest outcome per incident
     python review.py summary --alerts-dir alerts     # counts, precision, suggested --rule-threshold
 
@@ -29,7 +29,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd")
     rec = sub.add_parser("record", parents=[common], help="record a reviewer's outcome for one incident")
-    rec.add_argument("incident_id", help="e.g. INC-001 (shown in the alert log and the review page)")
+    rec.add_argument("incident_id", help="e.g. INC-1a2b3c4d5e6f7890-001 (shown in the alert log and the review page)")
     rec.add_argument("outcome", choices=OUTCOMES)
     rec.add_argument("--reviewer", default="", help="who reviewed it (optional)")
     rec.add_argument("--note", default="", help="what settled it (optional, shown on the review page)")

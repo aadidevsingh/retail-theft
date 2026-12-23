@@ -170,4 +170,5 @@ def test_report_cli_runs_on_a_real_detect_log():
     r = subprocess.run([sys.executable, "make_report.py", "--alerts-dir", d / "alerts"], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     page = (d / "alerts" / "report.html").read_text()
-    assert "INC-001" in page and "came out with no visible item" in page and ".storyboard.jpg" in page
+    incident = json.loads((d / "alerts" / "alerts.jsonl").read_text().splitlines()[0])["incident_id"]
+    assert incident.startswith("INC-") and incident in page and "came out with no visible item" in page and ".storyboard.jpg" in page

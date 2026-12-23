@@ -106,6 +106,7 @@ def test_extract_poses_stores_poses_and_item_flags():
     assert int(n["label"]) == 0 and int(t["label"]) == 1
     assert {"k7", "f7", "h7", "b7"} <= set(t.files) and t["h7"].shape == (170, 2)
     assert float(t["fps"]) == 10.0
+    assert int(t["frame_count"]) == 170 and int(n["frame_count"]) == 140
     script = _theft_script()[7]
     assert np.allclose(t["h7"], script[1], equal_nan=True) and np.allclose(t["b7"], script[2], equal_nan=True)
 

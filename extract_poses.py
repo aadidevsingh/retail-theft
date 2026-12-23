@@ -49,7 +49,9 @@ def main():
             tracker.reset()
             src = FrameSource(path, args.fps)
             tracks = defaultdict(lambda: ([], [], [], []))
+            frame_count = 0
             for k, _, frame in src:
+                frame_count = k + 1
                 dets = tracker.update(frame)
                 if items is not None:
                     items.annotate(frame, dets)
@@ -66,7 +68,7 @@ def main():
                     if items is not None:
                         arrays[f"h{tid}"] = np.array(hd, dtype=np.float32)  # (n,2) left/right item-in-hand
                         arrays[f"b{tid}"] = np.array(bg, dtype=np.float32)  # (n,2) left/right hand-at-bag
-            np.savez_compressed(out_path, label=label, fps=src.fps, video=path.stem, frame_wh=np.array(src.size), **arrays)
+            np.savez_compressed(out_path, label=label, frame_count=frame_count, fps=src.fps, video=path.stem, frame_wh=np.array(src.size), **arrays)
             print(f"  {path.name}: {sum(k.startswith('k') for k in arrays)} tracks kept")
 
 
