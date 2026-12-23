@@ -37,3 +37,20 @@ def test_separate_runs_produce_distinct_incidents():
     a, b = [run_scenario(BY_NAME["conceal_then_exit"]).alerts for _ in range(2)]
     assert a[0].incident_id != b[0].incident_id
 
+
+def test_strict_rejects_incomplete_or_inconsistent_labels():
+    from evaluate import validate_videos
+    v = dict(name="v", label=1, duration=10, tracks={})
+    for events in [[], [(8, 12, None)], [(0, 1, 3)], [(0, 1, None)] * 2]:
+        try:
+            validate_videos([v], {"v": events})
+        except ValueError:
+            continue
+        raise AssertionError(events)
+    validate_videos([v], {"v": [(0, 1, None)]})
+
+
+def test_no_hits_exports_null_delay():
+    from evaluate import json_metrics
+    m = json_metrics(measure([(10, 11, None)], []))
+    assert m["median_delay_s"] is None and m["recall"] == 0

@@ -84,6 +84,35 @@ def trigger_of(alert):
     return max(alert.cues, key=lambda c: c.severity).kind if alert.cues else "model_only"
 
 
+def validate_videos(videos, ann):
+    """Reject incomplete or ambiguous data before publishing event metrics."""
+    seen = set()
+    for video in videos:
+        name, duration = video["name"], video["duration"]
+        if name in seen or video["label"] not in (0, 1):
+            raise ValueError(f"{name}: duplicate video or invalid label")
+        seen.add(name)
+        if video.get("duration_estimated") or not np.isfinite(duration) or duration <= 0:
+            raise ValueError(f"{name}: missing full duration, re-extract the video")
+        events = ann.get(name, [])
+        if bool(events) != bool(video["label"]) or len(set(events)) != len(events):
+            raise ValueError(f"{name}: missing, conflicting or duplicate timed labels")
+        for start, end, track in events:
+            if not 0 <= start < end <= duration or (track is not None and track not in video["tracks"]):
+                raise ValueError(f"{name}: invalid event bounds or unknown track")
+
+
+def json_metrics(value):
+    """Encode unavailable rates as null for standards-compliant JSON."""
+    if isinstance(value, dict):
+        return {k: json_metrics(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_metrics(v) for v in value]
+    if isinstance(value, float) and not np.isfinite(value):
+        return None
+    return value
+
+
 def match_events(incidents, alerts, before, after):
     """Maximize one-to-one matches, then minimize total distance to onset."""
     from scipy.optimize import linear_sum_assignment
@@ -100,7 +129,6 @@ def match_events(incidents, alerts, before, after):
     penalty = (distance[valid].max(initial=0) + 1) * min(distance.shape)
     rows, cols = linear_sum_assignment(np.where(valid, distance, penalty))
     return [(i, j) for i, j in zip(rows, cols) if valid[i, j]]
-
 
 
 def score(results, ann, tol_before=3.0, tol_after=3.0):
@@ -182,6 +210,7 @@ def main():
     ap.add_argument("--cue-config", default=None, help="JSON overriding cue thresholds (python -m rtd.cues > cues.json)")
     ap.add_argument("--zones", default=None, help="store layout JSON (see rtd/zones.py); needs poses extracted with this version")
     ap.add_argument("--no-held", action="store_true", help="ignore stored item-in-hand flags (item status unknown)")
+    ap.add_argument("--strict", action="store_true", help="require timed labels and full sampled durations")
     ap.add_argument("--tolerance", type=float, default=3.0, help="seconds around an incident that still count as a hit")
     ap.add_argument("--out", default=None, help="write the metrics as JSON")
     args = ap.parse_args()
@@ -206,6 +235,14 @@ def main():
         tr_v, va_v, te_v = split_videos(np.array([v["label"] for v in videos]), seed=args.seed)
         keep = set((va_v if split == "val" else te_v).tolist())
         videos = [v for i, v in enumerate(videos) if i in keep]
+    if not videos:
+        raise SystemExit("Empty evaluation split")
+    if not np.isfinite(args.tolerance) or args.tolerance < 0:
+        raise SystemExit("Tolerance must be finite and non-negative")
+    if args.strict:
+        validate_videos(videos, ann)
+    elif any(v["duration_estimated"] for v in videos):
+        print("Warning: legacy pose files estimate duration from the last track. Re-extract before reporting rates.")
     has_held = any(t[2] is not None for v in videos for t in v["tracks"].values())
     print(f"mode={mode}  split={split}  videos={len(videos)} "
           f"({sum(v['label'] == 0 for v in videos)} normal, {sum(v['label'] == 1 for v in videos)} theft)  "
@@ -252,7 +289,7 @@ def main():
             print("  note: some annotations missing, so unannotated theft clips count as one whole-clip incident (recall is optimistic)")
         result = m
     if args.out:
-        Path(args.out).write_text(json.dumps(result, indent=2, default=float))
+        Path(args.out).write_text(json.dumps(json_metrics(result), indent=2, allow_nan=False, default=float))
         print(f"wrote {args.out}")
 
 
