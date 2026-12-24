@@ -118,6 +118,11 @@ def main():
                     help="append a top-down store-twin panel (people as risk-coloured dots over the zones, recent alerts) "
                          "to the right of the annotated frame in --save-video / --show output")
     ap.add_argument("--device", default="cpu", help="'cpu' or 'cuda:0'")
+    ap.add_argument("--imgsz", type=int, default=640, help="pose inference image size")
+    ap.add_argument("--continuity", action="store_true",
+                    help="experimental ByteTrack recovery using lower-confidence detections on active tracks")
+    ap.add_argument("--early-check", action="store_true",
+                    help="rules only: also evaluate at the first eligible observation")
     args = ap.parse_args()
     if args.storescan_profile and args.storescan_learn:
         ap.error("--storescan-profile (scan against a learned profile) and --storescan-learn (learn one from "
@@ -147,7 +152,9 @@ def main():
     use_rules = args.mode in ("rules", "both") or scorer is None
 
     src = FrameSource(args.source, fps)
-    pose = PoseTracker(args.weights, device=args.device)
+    pose = PoseTracker(args.weights, imgsz=args.imgsz, device=args.device)
+    if args.continuity:
+        pose.enable_continuity()
     items = None
     if args.held_items:
         from rtd.objects import HeldItemDetector
@@ -169,7 +176,9 @@ def main():
         scanner = StoreScanner(None, scene=scene, frame_size=src.size)   # learning: only observes, never findings
         print(f"[info] StoreScan learning what normal looks like for this store; profile will be saved to "
               f"{args.storescan_learn} on exit (use ordinary footage, the longer the better)")
-    monitor = TheftMonitor(scorer, fps=src.fps, win=win, threshold=thr, min_consecutive=args.min_consecutive,
+    if args.early_check and scorer is not None:
+        ap.error("--early-check requires rules-only mode")
+    monitor = TheftMonitor(scorer, early_check=args.early_check, fps=src.fps, win=win, threshold=thr, min_consecutive=args.min_consecutive,
                            cooldown_s=args.cooldown, use_rules=use_rules, rule_threshold=args.rule_threshold, flag_features=uses_flags,
                            cue_cfg=CueConfig.from_json(args.cue_config) if args.cue_config else None, scene=scene,
                            scanner=scanner)

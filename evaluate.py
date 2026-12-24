@@ -213,9 +213,13 @@ def main():
     ap.add_argument("--strict", action="store_true", help="require timed labels and full sampled durations")
     ap.add_argument("--tolerance", type=float, default=3.0, help="seconds around an incident that still count as a hit")
     ap.add_argument("--out", default=None, help="write the metrics as JSON")
+    ap.add_argument("--early-check", action="store_true",
+                    help="rules only: also evaluate at the first eligible observation")
     args = ap.parse_args()
 
     mode = args.mode or ("both" if args.model else "rules")
+    if args.early_check and mode != "rules":
+        ap.error("--early-check requires rules-only mode")
     scorer, ck, thr = None, {}, args.threshold if args.threshold is not None else 0.5
     if mode in ("model", "both"):
         if not args.model:
@@ -253,7 +257,7 @@ def main():
 
     def run(value=None):
         def make(fps):
-            kw = dict(fps=fps, cooldown_s=args.cooldown, cue_cfg=cue_cfg, attribute=False, track_cues=False,
+            kw = dict(fps=fps, early_check=args.early_check, cooldown_s=args.cooldown, cue_cfg=cue_cfg, attribute=False, track_cues=False,
                       use_rules=mode in ("rules", "both"), rule_threshold=args.rule_threshold)
             if scorer is not None:
                 kw.update(scorer=scorer, win=ck["win"], threshold=thr, min_consecutive=args.min_consecutive,

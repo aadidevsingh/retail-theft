@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -43,7 +44,13 @@ class PoseTracker:
     def __init__(self, weights: str = "yolov8n-pose.pt", imgsz: int = 640,
                  conf: float = 0.4, device: str | None = None):
         self.weights, self.imgsz, self.conf, self.device = weights, imgsz, conf, device
+        self.tracker = "bytetrack.yaml"
         self.reset()
+
+    def enable_continuity(self):
+        """Allow weak matches to extend tracks, while requiring 0.4 for admission."""
+        self.tracker = str(Path(__file__).with_name("continuity.yaml").resolve())
+        self.conf = 0.1
 
     def reset(self):
         """Fresh tracker state (call between unrelated videos)."""
@@ -51,7 +58,7 @@ class PoseTracker:
         self.model = YOLO(self.weights)
 
     def update(self, frame: np.ndarray) -> list[Detection]:
-        r = self.model.track(frame, persist=True, tracker="bytetrack.yaml", imgsz=self.imgsz,
+        r = self.model.track(frame, persist=True, tracker=self.tracker, imgsz=self.imgsz,
                              conf=self.conf, device=self.device, verbose=False)[0]
         if r.boxes is None or r.boxes.id is None or r.keypoints is None:
             return []

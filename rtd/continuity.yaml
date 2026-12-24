@@ -1,0 +1,8 @@
+# Keep the existing 0.40 admission bar. Lower scores may extend an active track.
+tracker_type: bytetrack
+track_high_thresh: 0.4
+track_low_thresh: 0.1
+new_track_thresh: 0.4
+track_buffer: 30
+match_thresh: 0.8
+fuse_score: true

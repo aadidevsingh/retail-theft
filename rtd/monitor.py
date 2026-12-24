@@ -83,13 +83,21 @@ class _Track:
         self.last_alert = -1e9
         self.last_seen = 0.0
         self.box: tuple = (0, 0, 0, 0)
-        self.pending: float | None = None  # start time of an alerted concealment that had not finished yet
+        self.pending: tuple[float, str | None] | None = None  # start time of an alerted concealment that had not finished yet
         self.zone = ZoneTracker(scene) if scene is not None else None
         self.group_events: list[Cue] = []  # hand-offs / companions, kept for a while as part of the story
         self.alerted_kinds: set[str] = set()  # serious behaviours already reported (so escalations only report NEW ones)
         self.alerted_families: set[str] = set()  # evidence families in the last alert (same story must not re-alert)
         self.last_alert_risk = 0.0
         self.incident = ""  # id of this person's current incident
+
+    def break_history(self):
+        """Keep zone history and cooldown, but never infer movement through a long gap."""
+        for samples in (self.frames, self.t, self.kpts, self.held, self.bag):
+            samples.clear()
+        self.since_eval = self.consec = 0
+        self.pending = self.ema = None
+        self.group_events.clear()
 
     def push(self, frame_idx, t, kpts, held, bag=None):
         self.frames.append(frame_idx)
@@ -127,11 +135,17 @@ class TheftMonitor:
         group_ttl_s: float = 30.0,
         group_every_s: float = 0.4,
         scanner=None,
+        reset_gap_s: float | None = None,
+        early_check: bool = False,
     ):
         self.scorer, self.win, self.threshold, self.fps = scorer, win, threshold, fps
         self.eval_every, self.ema_alpha = eval_every, ema_alpha
         self.min_consecutive, self.cooldown_s = min_consecutive, cooldown_s
         self.same_story_s = same_story_s
+        if early_check and (scorer is not None or not use_rules):
+            raise ValueError("early_check requires rules-only scoring")
+        self.early_check = early_check
+        self.reset_gap_s = reset_gap_s
         self.stale_s, self.max_span_ratio = stale_s, max_span_ratio
         self.use_rules, self.rule_threshold = use_rules, rule_threshold
         self.hist_len = max(win, int(hist_s * fps))
@@ -157,16 +171,23 @@ class TheftMonitor:
         evals: list[tuple[int, _Track]] = []
         for det in detections:
             tr = self.tracks.setdefault(det.track_id, _Track(self.hist_len, self.scene))
+            if self.reset_gap_s is not None and tr.t and t_sec - tr.last_seen > self.reset_gap_s:
+                tr.break_history()
+                self.current_cues.pop(det.track_id, None)
+            # Extra check when enough samples first arrive. Keep the normal cadence intact.
+            first_ready = self.early_check and len(tr.kpts) == self.min_hist - 1
             tr.push(frame_idx, t_sec, det.kpts, det.held, det.bag)
             tr.last_seen, tr.box = t_sec, det.box
             if tr.zone is not None:  # store-layout events need every frame, not just every check
                 item_now = det.held is not None and float(np.nan_to_num(np.asarray(det.held, float), nan=0.0).max()) >= 0.5
                 tr.zone.update(t_sec, ((det.box[0] + det.box[2]) / 2, det.box[3]), item_now)
             tr.since_eval += 1
-            if tr.since_eval >= self.eval_every:
-                tr.since_eval = 0
+            if tr.since_eval >= self.eval_every or first_ready:
+                if tr.since_eval >= self.eval_every:
+                    tr.since_eval = 0
                 evals.append((det.track_id, tr))
 
+        self.evaluated_ids = {tid for tid, _ in evals}
         self.new_findings = self.scanner.update(frame_idx, t_sec, detections, ignore=self.staff_ids) if self.scanner is not None else []
 
         # --- model scoring (batched across people) ---
@@ -234,7 +255,7 @@ class TheftMonitor:
             detector_on = self._has_detector(tr.held)
             if tr.pending is not None:  # an earlier alert said "has not come out yet": report how it ended
                 done = [c for c in cues if c.kind.startswith("item_concealed") and not c.ongoing
-                        and abs(c.t_start - tr.pending) < 1.0]
+                        and c.side == tr.pending[1] and abs(c.t_start - tr.pending[0]) < 1.0]
                 if done:
                     headline, lines = explain(cues)
                     alerts.append(self._make_alert(tid, tr, t_sec, cues, risk, "update", headline, lines,
@@ -270,7 +291,7 @@ class TheftMonitor:
             tr.alerted_kinds = {_family(c.kind) for c in cues if c.severity >= 0.7}
             tr.alerted_families = {_family(c.kind) for c in cues if c.severity >= 0.3}
             tr.last_alert_risk = risk
-            pend = [c.t_start for c in cues if c.kind.startswith("item_concealed") and c.ongoing]
+            pend = [(c.t_start, c.side) for c in cues if c.kind.startswith("item_concealed") and c.ongoing]
             tr.pending = pend[0] if pend else None
 
         for tid in [k for k, v in self.tracks.items() if t_sec - v.last_seen > self.stale_s]:

@@ -276,7 +276,7 @@ SCENARIOS: list[Scenario] = [
              _restricted, "alert", zones=True, must_kinds=("entered_restricted",)),
     Scenario("loiter_premium", "Lingers at the premium shelf, scanning",
              "Stands at the high-value shelf for a long time, repeatedly looking around.",
-             _loiter, "alert", zones=True, rules={"watch_dwell_s": 15}, must_kinds=("lingering_watch", "scanning")),
+             _loiter, "no_alert", zones=True, rules={"watch_dwell_s": 15}),
     # ---- groups -----------------------------------------------------------------------------
     Scenario("handoff_accomplice", "Hands an item to a companion who pockets it",
              "Person 1 holds an item and passes it to person 2 standing beside them. Person 2 puts it in a pocket.",

@@ -73,6 +73,8 @@ class HeldItemDetector:
         self.ignore = (set() if custom_classes else DEFAULT_IGNORE) | BAG_CLASSES
 
     def annotate(self, frame, detections):
+        if not detections:
+            return detections
         r = self.model.predict(frame, conf=self.conf, imgsz=self.imgsz, device=self.device, verbose=False)[0]
         boxes, bag_boxes = [], []
         if r.boxes is not None and len(r.boxes):

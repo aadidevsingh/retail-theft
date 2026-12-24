@@ -31,9 +31,11 @@ def key_moments(alert) -> list[tuple[float, str]]:
         moments = [(now - 3.0, "Earlier"), (now - 1.5, "Moments before"), (now, "Alert")]
     elif conceal:
         end = now if main.ongoing else min(main.t_end + 0.6, now)
-        picks = [c.t_start for c in shown if c.kind == "item_picked" and c.t_start <= main.t_start]
+        picks = [min(c.t_start + 0.3, c.t_end, main.t_start - 0.6) for c in shown
+                 if c.kind == "item_picked" and c.side == main.side
+                 and c.t_start <= main.t_start - 0.6 and c.t_end >= main.t_start - 1.2]
         # a moment when the item is visibly in the hand, but always clearly before the hand goes in
-        first = (min(max(picks) + 0.3, main.t_start - 0.6), "Item in hand") if picks else (main.t_start - 1.2, "Before")
+        first = (max(picks), "Item in hand") if picks else (main.t_start - 1.2, "Before")
         moments = [first, (main.t_start, "Hand goes in"),
                    ((main.t_start + min(main.t_end, now)) / 2, "During"), (end, "Now" if main.ongoing else "After")]
     else:
@@ -45,7 +47,7 @@ def key_moments(alert) -> list[tuple[float, str]]:
     return out
 
 
-def item_state(held, around=()) -> str:
+def item_state(held, around=(), side=None) -> str:
     """
     What the item detector said about the person's hands at that moment, judged by a majority over `around`
     (the same person's flags a few frames either side), so one flickering frame can't contradict the story.
@@ -53,6 +55,9 @@ def item_state(held, around=()) -> str:
     if held is None and not around:
         return "item detector off"
     flags = [np.asarray(h, float) for h in ([held] if held is not None else []) + list(around) if h is not None]
+    if side in ("left", "right"):
+        index = 0 if side == "left" else 1
+        flags = [h[index:index + 1] for h in flags]
     known = [float(np.nanmax(h)) for h in flags if not np.all(np.isnan(h))]
     if not known:
         return "item in hand: unknown"
@@ -112,6 +117,9 @@ def make_storyboard(entries, alert, privacy: str = "blur-others", scene=None, ti
         return None
     tiles, caps, last_box = [], [], None
     times = np.array([e[0] for e in entries])
+    main = max((c for c in alert.cues if c.kind.startswith("item_concealed")),
+               key=lambda c: c.severity, default=None)
+    side = main.side if main else None
     for t, label in key_moments(alert):
         i = int(np.argmin(np.abs(times - t)))
         if abs(times[i] - t) > max_gap_s:
@@ -124,6 +132,7 @@ def make_storyboard(entries, alert, privacy: str = "blur-others", scene=None, ti
             continue
         safe = apply_privacy(frame, dets, privacy, {alert.track_id}, scene)
         tiles.append(_crop(safe, crop_window(last_box, frame.shape), tile_h))
-        near = [next((d.held for d in entries[j][2] if d.track_id == alert.track_id), None) for j in range(max(i - 4, 0), min(i + 5, len(entries)))]
-        caps.append((f"{entries[i][0]:.1f}s  {label}", item_state(None if me is None else me.held, [h for h in near if h is not None])))
+        near = [next((d.held for d in entries[j][2] if d.track_id == alert.track_id), None) for j in range(max(i - 4, 0), min(i + 5, len(entries))) if j != i]
+        state = item_state(None if me is None else me.held, [h for h in near if h is not None], side)
+        caps.append((f"{entries[i][0]:.1f}s  {label}", f"{side}: {state}" if side else state))
     return compose_storyboard(tiles, caps, alert) if tiles else None

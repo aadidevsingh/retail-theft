@@ -29,11 +29,15 @@ def main():
                     help="also detect item-in-hand and store it (enables item cues in evaluate.py)")
     ap.add_argument("--object-weights", default="yolov8n.pt")
     ap.add_argument("--custom-objects", action="store_true", help="every class of --object-weights is a shop item")
+    ap.add_argument("--continuity", action="store_true",
+                    help="experimental ByteTrack recovery using lower-confidence detections on active tracks")
     args = ap.parse_args()
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     tracker = PoseTracker(args.weights, args.imgsz, device=args.device)
+    if args.continuity:
+        tracker.enable_continuity()
     items = None
     if args.held_items:
         from rtd.objects import HeldItemDetector

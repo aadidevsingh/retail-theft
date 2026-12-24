@@ -204,7 +204,10 @@ def _item_state(hs, lo, hi, thr, min_frac):
     known = seg[~np.isnan(seg)]
     if known.size < 2:
         return None
-    return bool((known >= thr).mean() >= min_frac)
+    positives = np.count_nonzero(known >= thr)
+    if positives == 1 and known.size < 4:
+        return None  # sparse, conflicting evidence cannot establish possession or disappearance
+    return bool(positives / known.size >= min_frac)
 
 
 def extract_cues(kpts, times, held=None, cfg: CueConfig | None = None, bag=None) -> list[Cue]:
@@ -278,15 +281,18 @@ def extract_cues(kpts, times, held=None, cfg: CueConfig | None = None, bag=None)
             where = ZONE_NAME[zone]
             before = _item_state(hs, s - nW, s, cfg.held_thr, cfg.item_before_frac)
             ongoing = e >= T - 2
+            # A wrist at the waist may still visibly hold the object.
+            recent = max(s, T - max(2, round(0.4 / dt)))
+            visible_now = ongoing and _item_state(hs, recent, T, cfg.held_thr, cfg.item_after_frac)
             after = None if ongoing else _item_state(hs, e + 1, e + 1 + nW, cfg.held_thr, cfg.item_after_frac)
             t0, t1 = float(times[s]), float(times[e])
 
             if before and after is False:
                 cues.append(Cue(f"item_concealed_{zone}", f"{S} hand held an item, went into {where} and came out "
                                 f"with no visible item", t0, t1, SEVERITY[f"item_concealed_{zone}"], side))
-            elif before and ongoing:
+            elif before and ongoing and not visible_now:
                 cues.append(Cue(f"item_concealed_{zone}", f"{S} hand held an item, went into {where} and has not come "
-                                f"out; the item is no longer visible", t0, t1, SEVERITY[f"item_concealed_{zone}"] - 0.2, side,
+                                f"out; item status is uncertain", t0, t1, SEVERITY[f"item_concealed_{zone}"] - 0.2, side,
                                 ongoing=True))
             elif after and not before and before is not None:
                 cues.append(Cue("item_retrieved", f"{S} hand took an item out of {where}", t0, t1,
@@ -294,9 +300,9 @@ def extract_cues(kpts, times, held=None, cfg: CueConfig | None = None, bag=None)
             else:
                 kind = {"pocket": "hand_in_pocket", "waist": "hand_at_waist", "hidden": "hand_hidden", "bag": "hand_in_bag"}[zone]
                 if before is False and (after is False or ongoing):
-                    note, sev = (" (no item held before or after)" if after is False else " (no item held before going in)"), 0.15
-                elif before and after:
-                    note, sev = " (still holding the item afterwards)", 0.15
+                    note, sev = (" (no item visible before or after)" if after is False else " (no item visible before going in)"), 0.15
+                elif before and (after or visible_now):
+                    note, sev = " (item remains visible)", 0.15
                 else:
                     note, sev = " (item status unknown)", SEVERITY[kind]
                 what = {"pocket": "in the pocket", "waist": "at the waistband / inside the jacket", "hidden": "out of camera view",
@@ -304,8 +310,9 @@ def extract_cues(kpts, times, held=None, cfg: CueConfig | None = None, bag=None)
                 cues.append(Cue(kind, f"{S} hand {what} for {dur(s, e):.1f}s{note}", t0, t1, sev, side))
 
         if has_det:  # item pick-ups
+            required = max(2, int(np.ceil(cfg.min_item_s / dt - 1e-6)))
             for s, e in _runs(np.nan_to_num(hs, nan=0.0) >= cfg.held_thr, gap):
-                if dur(s, e) >= cfg.min_item_s:
+                if dur(s, e) >= cfg.min_item_s and np.count_nonzero(hs[s:e + 1] >= cfg.held_thr) >= required:
                     cues.append(Cue("item_picked", f"{S} hand picked up an item", float(times[s]), float(times[e]),
                                     SEVERITY["item_picked"], side))
 
@@ -383,7 +390,7 @@ def _picked_then_hand_to_body(cues: list[Cue]) -> bool:
     picks = [c for c in cues if c.kind == "item_picked"]
     hands = [c for c in cues if c.kind in HAND_TO_BODY_KINDS and c.kind != "repeated_hand_to_body"
              and c.severity >= 0.3]
-    return any(p.t_start <= h.t_start + 1.0 and p.t_end >= h.t_start - PICK_SEQUENCE_WINDOW_S
+    return any(p.side == h.side and p.t_start <= h.t_start and p.t_end >= h.t_start - PICK_SEQUENCE_WINDOW_S
                and p.t_start < h.t_end for p in picks for h in hands)
 
 
