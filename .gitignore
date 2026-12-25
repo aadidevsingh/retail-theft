@@ -13,3 +13,8 @@ zones.json
 feedback.jsonl
 .env
 .DS_Store
+
+data/
+*.npz
+*.joblib
+pilot.json
