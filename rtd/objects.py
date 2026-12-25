@@ -73,6 +73,7 @@ class HeldItemDetector:
         self.ignore = (set() if custom_classes else DEFAULT_IGNORE) | BAG_CLASSES
 
     def annotate(self, frame, detections):
+        self.personal_boxes = []
         if not detections:
             return detections
         r = self.model.predict(frame, conf=self.conf, imgsz=self.imgsz, device=self.device, verbose=False)[0]
@@ -80,6 +81,8 @@ class HeldItemDetector:
         if r.boxes is not None and len(r.boxes):
             names = r.names
             for b, c in zip(r.boxes.xyxy.cpu().numpy(), r.boxes.cls.int().cpu().tolist()):
+                if names[c] in BAG_CLASSES | {"cell phone", "laptop", "umbrella"}:
+                    self.personal_boxes.append(b)
                 if names[c] in BAG_CLASSES:
                     bag_boxes.append(b)
                 elif names[c] not in self.ignore:

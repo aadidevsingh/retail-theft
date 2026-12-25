@@ -123,7 +123,18 @@ def main():
                     help="experimental ByteTrack recovery using lower-confidence detections on active tracks")
     ap.add_argument("--early-check", action="store_true",
                     help="rules only: also evaluate at the first eligible observation")
+    ap.add_argument("--shelf-weights", help="review-only product tracker weights, requires --shelves")
+    ap.add_argument("--shelf-hand-regions", action="store_true",
+                    help="experimental review-only shelf inference around usable wrists")
+    ap.add_argument("--shelf-trace", action="store_true", help="log local per-frame shelf decisions without images")
+    ap.add_argument("--shelves", help="separate watch polygons around merchandise, not floor zones")
     args = ap.parse_args()
+    if args.shelf_hand_regions and not args.shelf_weights:
+        ap.error("--shelf-hand-regions requires --shelf-weights and --shelves")
+    if args.shelf_trace and not args.shelf_weights:
+        ap.error("--shelf-trace requires --shelf-weights and --shelves")
+    if bool(args.shelf_weights) != bool(args.shelves):
+        ap.error("Use --shelf-weights and --shelves together")
     if args.storescan_profile and args.storescan_learn:
         ap.error("--storescan-profile (scan against a learned profile) and --storescan-learn (learn one from "
                  "this footage) cannot be combined: learn first on ordinary footage, then scan with the result")
@@ -152,6 +163,14 @@ def main():
     use_rules = args.mode in ("rules", "both") or scorer is None
 
     src = FrameSource(args.source, fps)
+    observer = None
+    product_events = deque(maxlen=256)
+    if args.shelf_weights:
+        from rtd.products import ShelfObserver
+        layout = Scene.from_json(args.shelves, src.size)
+        if not layout.zones or any(z.role != "watch" or not z.name for z in layout.zones):
+            ap.error("--shelves requires named watch polygons covering shelf faces")
+        observer = ShelfObserver(args.shelf_weights, layout, args.device, hand_regions=args.shelf_hand_regions)
     pose = PoseTracker(args.weights, imgsz=args.imgsz, device=args.device)
     if args.continuity:
         pose.enable_continuity()
@@ -201,11 +220,25 @@ def main():
             scene.draw(img)
         return img
 
+    trace_file = None
+    if args.shelf_trace:
+        trace_file = (alerts_dir / f"shelf-trace-{observer.tracker.session}.jsonl").open("x")
     try:
         for k, t, frame in src:
             dets = pose.update(frame)
             if items is not None:
                 items.annotate(frame, dets)
+            if observer:
+                personal = items.personal_boxes if items is not None else ()
+                trace = {"sample": k} if trace_file else None
+                events = observer.update(t, frame, dets, personal, trace=trace)
+                if trace_file:
+                    print(json.dumps(trace), file=trace_file)
+                if events:
+                    product_events.extend(events)
+                    with (alerts_dir / "products.jsonl").open("a") as log:
+                        for event in events:
+                            print(json.dumps(event), file=log)
             alerts, scores = monitor.update(k, t, dets)
             for tid in sorted(monitor.staff_ids - announced):
                 announced.add(tid)
@@ -218,14 +251,16 @@ def main():
                 with open(alerts_dir / "storescan.jsonl", "a") as fh:
                     fh.write(json.dumps({"wall_time": time.strftime("%Y%m%d_%H%M%S"), "video_time_s": round(t, 2),
                                          "camera": args.camera, **f.to_dict(),
-                                         "status": "needs_human_review"}) + "\n")
+                                         "product_observations": [e for e in product_events
+                                                 if e["track_id"] == a.track_id and 0 <= t - e["time_s"] <= 8],
+                        "status": "needs_human_review"}) + "\n")
                 if args.webhook:
                     notify_async(args.webhook, finding_payload(f, args.camera), args.webhook_format)
             for a in alerts:
                 flagged[a.track_id] = t
                 recent_alerts.append(f"{a.incident_id} {a.priority} #{a.track_id}: {a.headline}")
                 stamp = time.strftime("%Y%m%d_%H%M%S")
-                base = alerts_dir / f"{'update' if a.is_update else 'alert'}_{stamp}_track{a.track_id}_t{a.time_s:.0f}s"
+                base = alerts_dir / f"{'update' if a.is_update else 'alert'}_{a.incident_id}_{stamp}_track{a.track_id}_t{a.time_s:.0f}s"
                 tag = "ALERT UPDATE" if a.is_update else "ALERT"
                 title = f"{tag} {a.priority} person #{a.track_id} at {a.time_s:.1f}s  [{a.source}]  {a.confidence} confidence: {a.headline}"
                 lines = a.explanation + [f"Consider: {n}" for n in a.considerations[:2]]
@@ -253,6 +288,8 @@ def main():
                         "visibility": round(a.visibility, 2), "headline": a.headline,
                         "behaviours": [c.to_dict() for c in a.cues], "consider": a.considerations,
                         "box": [round(v) for v in a.box], "is_update": a.is_update, "evidence": evidence,
+                        "product_observations": [e for e in product_events
+                                                 if e["track_id"] == a.track_id and 0 <= t - e["time_s"] <= 8],
                         "status": "needs_human_review"}) + "\n")
                 print(f"\n[{'ALERT UPDATE' if a.is_update else 'ALERT'}] t={a.time_s:6.1f}s  track #{a.track_id}  source={a.source}  "
                       f"{a.priority}  {a.incident_id}  confidence={a.confidence}  risk={a.risk:.2f}" + (f"  model={a.score:.2f}" if a.score is not None else ""))
@@ -293,6 +330,8 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        if trace_file:
+            trace_file.close()
         if scanner is not None and scanner.learning:   # also on Ctrl+C: a partial baseline still beats none
             try:
                 learned = scanner.build_profile()
@@ -310,6 +349,10 @@ def main():
             print(f"[info] StoreScan findings this run: {scanner.summary() or 'none'} "
                   f"(logged to {alerts_dir / 'storescan.jsonl'})" if scanner.history else
                   "[info] StoreScan findings this run: none")
+        if observer:
+            stats_file = alerts_dir / f"products-{observer.tracker.session}.json"
+            stats_file.write_text(json.dumps(observer.stats, indent=2))
+            print(f"Product observations (review only) {observer.stats}")
         if writer:
             writer.release()
         if args.show:  # headless OpenCV builds (servers, Docker) have no windows: never touch them unless asked

@@ -112,12 +112,25 @@ def _card(i: dict, base: Path) -> str:
         note = f': {E(i["outcome_note"])}' if i.get("outcome_note") else ""
         outcome = (f'<span class="chip" style="background:{OUTCOME.get(i["outcome"], "#777")}">'
                    f'reviewer: {E(i["outcome"])}{who}{note}</span>')
+    observations = {}
+    for row in i["rows"]:
+        for e in row.get("product_observations", []):
+            observations[e["product_id"], e["kind"]] = e
+    products = ""
+    if observations:
+        products = "<h3>Product observations · review only</h3><ul>"
+        for e in observations.values():
+            action = "moved from shelf" if e["kind"] == "shelf_departure" else "appeared near waist"
+            products += (f'<li>{E(e["time_s"])}s · {E(e["shelf"])} · {E(e["side"])} wrist · '
+                         f'product {E(e["product_id"].split("-")[-1])} {action}</li>')
+        products += "</ul><p>Check the clip for personal belongings or a tracking error.</p>"
     return f"""<section class="card" id="{E(i['id'])}">
 <header><span class="badge" style="background:{pc}">{E(i['priority'])}</span>
 <span class="chip" style="background:{cc}">{E(i['confidence'])} confidence</span>{outcome}
 <span class="muted">{E(i['id'])} &middot; person #{E(i['track_id'])} &middot; {i['first']:.1f}s to {i['last']:.1f}s{where}{rel}</span></header>
 <h2>{E(i['headline'])}</h2>
 {board}
+{products}
 <div class="cols"><div><h3>What the system saw</h3><table>{beh or '<tr><td class="muted">no named behaviour: the model flagged a pattern it cannot name</td></tr>'}</table>
 <h3>How it developed</h3><ul>{steps}</ul></div>
 <div><h3>Consider before acting</h3><ul>{notes}</ul><h3>Evidence</h3><p>{' &middot; '.join(files) or '<span class="muted">none saved</span>'}</p></div></div>
