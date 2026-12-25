@@ -1,0 +1,270 @@
+[
+  {
+    "variant": "First eligible check",
+    "threshold": 0.75,
+    "metrics": {
+      "weak_positive_clips": 0,
+      "main_alerts": 5,
+      "videos": 12,
+      "footage_hours": 0.18850000000000003,
+      "normal_footage_hours": 0.05394444444444444,
+      "incidents": 10,
+      "caught": 3,
+      "recall": 0.3,
+      "median_delay_s": 7.0,
+      "false_alerts": 2,
+      "false_alerts_per_hour": 10.610079575596815,
+      "false_alerts_normal_footage": 0,
+      "false_alerts_per_hour_normal": 0.0,
+      "false_by_trigger": {
+        "repeated_hand_to_body": 1,
+        "hand_at_waist": 1
+      },
+      "worst_videos": [
+        [
+          "Shoplifting001_x264",
+          1
+        ],
+        [
+          "Shoplifting022_x264",
+          1
+        ]
+      ]
+    },
+    "exact_window_matches": 3,
+    "clips": [
+      {
+        "video": "Normal_Videos_003_x264",
+        "seconds": 94.1,
+        "tracked_frames": 8,
+        "sampled_frames": 941,
+        "eligible_checks": [],
+        "event_windows_s": [],
+        "alert_times_s": [],
+        "matched_indices": [],
+        "updates": 0
+      },
+      {
+        "video": "Normal_Videos_006_x264",
+        "seconds": 15.0,
+        "tracked_frames": 0,
+        "sampled_frames": 150,
+        "eligible_checks": [],
+        "event_windows_s": [],
+        "alert_times_s": [],
+        "matched_indices": [],
+        "updates": 0
+      },
+      {
+        "video": "Normal_Videos_010_x264",
+        "seconds": 35.1,
+        "tracked_frames": 248,
+        "sampled_frames": 351,
+        "eligible_checks": [],
+        "event_windows_s": [],
+        "alert_times_s": [],
+        "matched_indices": [],
+        "updates": 0
+      },
+      {
+        "video": "Normal_Videos_014_x264",
+        "seconds": 50.0,
+        "tracked_frames": 493,
+        "sampled_frames": 500,
+        "eligible_checks": [],
+        "event_windows_s": [],
+        "alert_times_s": [],
+        "matched_indices": [],
+        "updates": 0
+      },
+      {
+        "video": "Shoplifting001_x264",
+        "seconds": 144.8,
+        "tracked_frames": 644,
+        "sampled_frames": 1448,
+        "eligible_checks": [
+          31
+        ],
+        "event_windows_s": [
+          [
+            51.666666666666664,
+            66.66666666666667,
+            null
+          ]
+        ],
+        "alert_times_s": [
+          32.3,
+          60.2
+        ],
+        "matched_indices": [
+          [
+            0,
+            1
+          ]
+        ],
+        "updates": 0
+      },
+      {
+        "video": "Shoplifting005_x264",
+        "seconds": 65.6,
+        "tracked_frames": 638,
+        "sampled_frames": 656,
+        "eligible_checks": [
+          21
+        ],
+        "event_windows_s": [
+          [
+            24.0,
+            31.0,
+            null
+          ]
+        ],
+        "alert_times_s": [],
+        "matched_indices": [],
+        "updates": 0
+      },
+      {
+        "video": "Shoplifting010_x264",
+        "seconds": 91.2,
+        "tracked_frames": 285,
+        "sampled_frames": 912,
+        "eligible_checks": [
+          6,
+          6
+        ],
+        "event_windows_s": [
+          [
+            25.0,
+            30.666666666666668,
+            null
+          ],
+          [
+            51.666666666666664,
+            65.66666666666667,
+            null
+          ]
+        ],
+        "alert_times_s": [],
+        "matched_indices": [],
+        "updates": 0
+      },
+      {
+        "video": "Shoplifting016_x264",
+        "seconds": 49.5,
+        "tracked_frames": 256,
+        "sampled_frames": 495,
+        "eligible_checks": [
+          7
+        ],
+        "event_windows_s": [
+          [
+            21.0,
+            24.0,
+            null
+          ]
+        ],
+        "alert_times_s": [
+          23.0
+        ],
+        "matched_indices": [
+          [
+            0,
+            0
+          ]
+        ],
+        "updates": 0
+      },
+      {
+        "video": "Shoplifting017_x264",
+        "seconds": 15.3,
+        "tracked_frames": 54,
+        "sampled_frames": 153,
+        "eligible_checks": [
+          0
+        ],
+        "event_windows_s": [
+          [
+            12.0,
+            14.0,
+            null
+          ]
+        ],
+        "alert_times_s": [],
+        "matched_indices": [],
+        "updates": 0
+      },
+      {
+        "video": "Shoplifting022_x264",
+        "seconds": 73.1,
+        "tracked_frames": 674,
+        "sampled_frames": 731,
+        "eligible_checks": [
+          12,
+          10
+        ],
+        "event_windows_s": [
+          [
+            9.0,
+            14.0,
+            null
+          ],
+          [
+            48.0,
+            52.0,
+            null
+          ]
+        ],
+        "alert_times_s": [
+          68.1
+        ],
+        "matched_indices": [],
+        "updates": 0
+      },
+      {
+        "video": "Shoplifting031_x264",
+        "seconds": 14.9,
+        "tracked_frames": 65,
+        "sampled_frames": 149,
+        "eligible_checks": [
+          1
+        ],
+        "event_windows_s": [
+          [
+            4.0,
+            11.0,
+            null
+          ]
+        ],
+        "alert_times_s": [
+          11.0
+        ],
+        "matched_indices": [
+          [
+            0,
+            0
+          ]
+        ],
+        "updates": 0
+      },
+      {
+        "video": "Shoplifting033_x264",
+        "seconds": 30.0,
+        "tracked_frames": 300,
+        "sampled_frames": 300,
+        "eligible_checks": [
+          10
+        ],
+        "event_windows_s": [
+          [
+            21.0,
+            25.0,
+            null
+          ]
+        ],
+        "alert_times_s": [],
+        "matched_indices": [],
+        "updates": 0
+      }
+    ]
+  }
+]
