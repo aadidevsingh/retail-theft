@@ -1,0 +1,66 @@
+{
+  "reference_frame": 240,
+  "inclusive_seconds": [
+    19.0,
+    28.0
+  ],
+  "sample_fps": 10.0,
+  "live": {
+    "observer": {
+      "inference_frames": 306,
+      "frames_with_boxes": 284,
+      "boxes": 3362,
+      "shelf_departure": 0,
+      "product_near_waist": 0,
+      "mode": "hand_regions",
+      "crops": 385
+    },
+    "contacts": 19,
+    "outcomes": {
+      "stationary_or_slow": 8,
+      "lost_patch": 1,
+      "too_small": 10
+    },
+    "interval": {
+      "too_small": 4
+    },
+    "two_pixel_check": {
+      "outcomes": {
+        "stationary_or_slow": 15,
+        "lost_patch": 2,
+        "ambiguous_patch": 2
+      },
+      "interval": {
+        "stationary_or_slow": 2,
+        "ambiguous_patch": 2
+      }
+    }
+  },
+  "frozen": {
+    "observer": {
+      "inference_frames": 306,
+      "frames_with_boxes": 277,
+      "boxes": 4717,
+      "shelf_departure": 0,
+      "product_near_waist": 0,
+      "mode": "hand_regions",
+      "crops": 385
+    },
+    "contacts": 24,
+    "outcomes": {
+      "stationary_or_slow": 18,
+      "too_small": 6
+    },
+    "interval": {
+      "stationary_or_slow": 3
+    },
+    "two_pixel_check": {
+      "outcomes": {
+        "stationary_or_slow": 24
+      },
+      "interval": {
+        "stationary_or_slow": 3
+      }
+    }
+  }
+}

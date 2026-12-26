@@ -1,0 +1,14 @@
+{
+  "train": {
+    "images": 100,
+    "boxes": 14511
+  },
+  "validation": {
+    "images": 25,
+    "boxes": 3469
+  },
+  "test": {
+    "images": 100,
+    "boxes": 14439
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "partial": {
+    "baseline": {
+      "lost_patch": 109,
+      "motion_supported": 11
+    },
+    "recovery": {
+      "reacquired": 109,
+      "motion_supported": 11
+    }
+  },
+  "one_missing": {
+    "baseline": {
+      "lost_patch": 120
+    },
+    "recovery": {
+      "reacquired": 120
+    }
+  },
+  "two_missing": {
+    "baseline": {
+      "lost_patch": 120
+    },
+    "recovery": {
+      "reacquired": 120
+    }
+  },
+  "different": {
+    "baseline": {
+      "lost_patch": 120
+    },
+    "recovery": {
+      "gap_too_long": 120
+    }
+  },
+  "lookalike": {
+    "baseline": {
+      "lost_patch": 120
+    },
+    "recovery": {
+      "weak_return": 88,
+      "appearance_changed": 22,
+      "gap_too_long": 8,
+      "reacquired": 2
+    }
+  },
+  "duplicate": {
+    "baseline": {
+      "lost_patch": 120
+    },
+    "recovery": {
+      "ambiguous_patch": 120
+    }
+  },
+  "switch": {
+    "baseline": {
+      "lost_patch": 120
+    },
+    "recovery": {
+      "lost_wrist": 120
+    }
+  },
+  "interior_swap": {
+    "baseline": {
+      "lost_patch": 120
+    },
+    "recovery": {
+      "weak_return": 95,
+      "appearance_changed": 12,
+      "gap_too_long": 13
+    }
+  },
+  "brightness": {
+    "baseline": {
+      "lost_patch": 120
+    },
+    "recovery": {
+      "reacquired": 120
+    }
+  }
+}

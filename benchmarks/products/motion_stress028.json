@@ -1,0 +1,94 @@
+{
+  "3": {
+    "moving": {
+      "too_small": 30
+    },
+    "static": {
+      "too_small": 30
+    },
+    "wrong_wrist": {
+      "too_small": 30
+    },
+    "partial_cover": {
+      "too_small": 30
+    },
+    "dim_texture": {
+      "too_small": 30
+    }
+  },
+  "4": {
+    "moving": {
+      "motion_supported": 30
+    },
+    "static": {
+      "stationary_or_slow": 30
+    },
+    "wrong_wrist": {
+      "wrist_mismatch": 30
+    },
+    "partial_cover": {
+      "lost_patch": 25,
+      "motion_supported": 5
+    },
+    "dim_texture": {
+      "lost_patch": 26,
+      "low_texture": 4
+    }
+  },
+  "6": {
+    "moving": {
+      "motion_supported": 30
+    },
+    "static": {
+      "stationary_or_slow": 30
+    },
+    "wrong_wrist": {
+      "wrist_mismatch": 30
+    },
+    "partial_cover": {
+      "lost_patch": 26,
+      "motion_supported": 4
+    },
+    "dim_texture": {
+      "lost_patch": 27,
+      "low_texture": 3
+    }
+  },
+  "10": {
+    "moving": {
+      "motion_supported": 30
+    },
+    "static": {
+      "stationary_or_slow": 30
+    },
+    "wrong_wrist": {
+      "wrist_mismatch": 30
+    },
+    "partial_cover": {
+      "lost_patch": 28,
+      "motion_supported": 2
+    },
+    "dim_texture": {
+      "lost_patch": 25,
+      "low_texture": 5
+    }
+  },
+  "16": {
+    "moving": {
+      "motion_supported": 30
+    },
+    "static": {
+      "stationary_or_slow": 30
+    },
+    "wrong_wrist": {
+      "wrist_mismatch": 30
+    },
+    "partial_cover": {
+      "lost_patch": 30
+    },
+    "dim_texture": {
+      "lost_patch": 22,
+      "low_texture": 8
+    }
+  }
+}

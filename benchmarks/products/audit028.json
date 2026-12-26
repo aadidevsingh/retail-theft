@@ -1,0 +1,68 @@
+{
+  "clip": "Shoplifting028_x264",
+  "baseline_and_trace_observer": {
+    "inference_frames": 307,
+    "frames_with_boxes": 307,
+    "boxes": 2076,
+    "shelf_departure": 0,
+    "product_near_waist": 0
+  },
+  "matched_alert_fields": [
+    {
+      "video_time_s": 21.4,
+      "track_id": 2,
+      "source": "rules",
+      "behaviour_risk": 0.776,
+      "priority": "P2",
+      "product_observations": []
+    },
+    {
+      "video_time_s": 31.8,
+      "track_id": 5,
+      "source": "rules",
+      "behaviour_risk": 0.778,
+      "priority": "P2",
+      "product_observations": []
+    }
+  ],
+  "full_clip": {
+    "samples": 453,
+    "inference_frames": 307,
+    "frames_with_usable_wrist": 306,
+    "boxes": 2076,
+    "invalid": 0,
+    "on_shelf": 939,
+    "linked_updates": 1935,
+    "distinct_track_ids": 141,
+    "expired_tracks": 141,
+    "tracks_starting_shelf_contact": 1,
+    "outcomes": {
+      "too_far": 2064,
+      "oversize": 3,
+      "contact_on_shelf": 1,
+      "still_on_shelf": 1,
+      "no_usable_wrist": 7
+    },
+    "interrupted_shelf_contacts": {
+      "too_far": 1
+    },
+    "pending_shelf_contacts": 0
+  },
+  "inclusive_19_to_28_seconds": {
+    "samples": 91,
+    "inference_frames": 88,
+    "frames_with_usable_wrist": 88,
+    "boxes": 777,
+    "invalid": 0,
+    "on_shelf": 360,
+    "linked_updates": 723,
+    "distinct_track_ids": 61,
+    "expired_tracks": 43,
+    "tracks_starting_shelf_contact": 0,
+    "outcomes": {
+      "too_far": 777
+    },
+    "interrupted_shelf_contacts": {},
+    "pending_shelf_contacts": 0
+  }
+}

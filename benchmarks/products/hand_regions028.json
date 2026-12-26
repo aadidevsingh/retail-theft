@@ -1,0 +1,204 @@
+{
+  "inclusive_seconds": [
+    19.0,
+    28.0
+  ],
+  "full_frame": {
+    "full_clip": {
+      "samples": 453,
+      "inference_frames": 307,
+      "frames_with_usable_wrist": 306,
+      "boxes": 2076,
+      "invalid": 0,
+      "on_shelf": 939,
+      "linked_updates": 1935,
+      "distinct_track_ids": 141,
+      "expired_tracks": 141,
+      "tracks_starting_shelf_contact": 1,
+      "outcomes": {
+        "too_far": 2064,
+        "oversize": 3,
+        "contact_on_shelf": 1,
+        "still_on_shelf": 1,
+        "no_usable_wrist": 7
+      },
+      "interrupted_shelf_contacts": {
+        "too_far": 1
+      },
+      "pending_shelf_contacts": 0,
+      "updates_passing_distance": 5,
+      "samples_passing_distance": 5
+    },
+    "interval": {
+      "samples": 91,
+      "inference_frames": 88,
+      "frames_with_usable_wrist": 88,
+      "boxes": 777,
+      "invalid": 0,
+      "on_shelf": 360,
+      "linked_updates": 723,
+      "distinct_track_ids": 61,
+      "expired_tracks": 43,
+      "tracks_starting_shelf_contact": 0,
+      "outcomes": {
+        "too_far": 777
+      },
+      "interrupted_shelf_contacts": {},
+      "pending_shelf_contacts": 0,
+      "updates_passing_distance": 0,
+      "samples_passing_distance": 0
+    }
+  },
+  "hand_regions": {
+    "full_clip": {
+      "crops": 385,
+      "samples": 453,
+      "inference_frames": 306,
+      "frames_with_usable_wrist": 306,
+      "boxes": 3362,
+      "invalid": 0,
+      "on_shelf": 2232,
+      "linked_updates": 2524,
+      "distinct_track_ids": 838,
+      "expired_tracks": 838,
+      "tracks_starting_shelf_contact": 17,
+      "outcomes": {
+        "too_far": 3177,
+        "contact_off_shelf": 17,
+        "oversize": 10,
+        "ambiguous_boxes": 42,
+        "contact_on_shelf": 19,
+        "gap": 7,
+        "still_on_shelf": 5,
+        "other_box_closer": 15,
+        "multiple_wrists": 64,
+        "no_origin": 6
+      },
+      "interrupted_shelf_contacts": {
+        "expired": 11,
+        "too_far": 4,
+        "ambiguous_boxes": 2,
+        "multiple_wrists": 2
+      },
+      "pending_shelf_contacts": 0,
+      "updates_passing_distance": 185,
+      "samples_passing_distance": 101
+    },
+    "interval": {
+      "crops": 114,
+      "samples": 91,
+      "inference_frames": 88,
+      "frames_with_usable_wrist": 88,
+      "boxes": 651,
+      "invalid": 0,
+      "on_shelf": 450,
+      "linked_updates": 453,
+      "distinct_track_ids": 231,
+      "expired_tracks": 264,
+      "tracks_starting_shelf_contact": 4,
+      "outcomes": {
+        "too_far": 553,
+        "contact_on_shelf": 4,
+        "other_box_closer": 8,
+        "multiple_wrists": 61,
+        "ambiguous_boxes": 10,
+        "contact_off_shelf": 7,
+        "no_origin": 5,
+        "gap": 3
+      },
+      "interrupted_shelf_contacts": {
+        "multiple_wrists": 2,
+        "expired": 2
+      },
+      "pending_shelf_contacts": 0,
+      "updates_passing_distance": 98,
+      "samples_passing_distance": 46
+    }
+  },
+  "frozen_aisle_control": {
+    "reference_frame": 240,
+    "full_clip": {
+      "crops": 385,
+      "samples": 453,
+      "inference_frames": 306,
+      "frames_with_usable_wrist": 306,
+      "boxes": 4717,
+      "invalid": 0,
+      "on_shelf": 3430,
+      "linked_updates": 3804,
+      "distinct_track_ids": 913,
+      "expired_tracks": 913,
+      "tracks_starting_shelf_contact": 17,
+      "outcomes": {
+        "too_far": 4496,
+        "contact_off_shelf": 15,
+        "ambiguous_boxes": 102,
+        "gap": 23,
+        "contact_on_shelf": 24,
+        "no_origin": 15,
+        "other_box_closer": 30,
+        "still_on_shelf": 10,
+        "oversize": 1,
+        "multiple_wrists": 1
+      },
+      "interrupted_shelf_contacts": {
+        "too_far": 7,
+        "ambiguous_boxes": 8,
+        "expired": 5,
+        "gap": 1,
+        "other_box_closer": 3
+      },
+      "pending_shelf_contacts": 0
+    },
+    "interval": {
+      "crops": 114,
+      "samples": 91,
+      "inference_frames": 88,
+      "frames_with_usable_wrist": 88,
+      "boxes": 846,
+      "invalid": 0,
+      "on_shelf": 728,
+      "linked_updates": 619,
+      "distinct_track_ids": 278,
+      "expired_tracks": 313,
+      "tracks_starting_shelf_contact": 3,
+      "outcomes": {
+        "too_far": 802,
+        "ambiguous_boxes": 32,
+        "gap": 6,
+        "contact_on_shelf": 3,
+        "other_box_closer": 2,
+        "multiple_wrists": 1
+      },
+      "interrupted_shelf_contacts": {
+        "too_far": 2,
+        "expired": 1
+      },
+      "pending_shelf_contacts": 0
+    }
+  },
+  "clip": "Shoplifting028_x264",
+  "mode_inputs": {
+    "full_frame": 416,
+    "hand_regions": 320,
+    "confidence": 0.25
+  },
+  "matching_rule_alerts": [
+    {
+      "video_time_s": 21.4,
+      "track_id": 2,
+      "behaviour_risk": 0.776,
+      "priority": "P2",
+      "source": "rules",
+      "product_observations": []
+    },
+    {
+      "video_time_s": 31.8,
+      "track_id": 5,
+      "behaviour_risk": 0.778,
+      "priority": "P2",
+      "source": "rules",
+      "product_observations": []
+    }
+  ]
+}
