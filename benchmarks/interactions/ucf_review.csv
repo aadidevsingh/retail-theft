@@ -1,0 +1,17 @@
+clip,start,stop,subject,item,hand,observation,visibility,review_status,notes
+Shoplifting010_x264,718,791,A,yellow_item,unknown,bag_approach,partial,unreviewed,Yellow area moves toward open bag. Entry and item identity unclear.
+Shoplifting010_x264,850,941,A,unknown,unknown,bag_handling,partial,unreviewed,Bag remains in view while hands move over opening. No clear shelf departure.
+Shoplifting016_x264,589,654,A,carton,unknown,pickup,visible,unreviewed,Large carton moves out from left display and rotates away.
+Shoplifting016_x264,654,700,A,carton,unknown,leaves_view,partial,unreviewed,Carton descends beyond bottom edge. Final placement unknown.
+Shoplifting016_x264,700,743,A,unknown,both,shelf_reach,partial,unreviewed,Hands move along display after carton leaves view. No confirmed return.
+Shoplifting022_x264,242,294,A,yellow_pack,unknown,pickup,visible,unreviewed,Person in dark outer layer pulls bright carton away from left shelf.
+Shoplifting022_x264,294,336,A,yellow_pack,unknown,waist_approach,partial,unreviewed,Item at waist becomes obscured by foreground person. Destination unknown.
+Shoplifting022_x264,1442,1511,A,blue_pack,unknown,pickup,visible,unreviewed,Blue-topped package moves outward from lower shelf.
+Shoplifting022_x264,1511,1563,A,blue_pack,unknown,occlusion,partial,unreviewed,Foreground person blocks path after pickup. Cannot establish handoff.
+Shoplifting028_x264,570,841,A,unknown,unknown,bag_approach,unresolved,unreviewed,Hands move between left rack and bag. No stable product path.
+Shoplifting033_x264,12,107,A,table_item,left,table_handling,partial,unreviewed,Hand manipulates small item and releases near display edge. No clear lift.
+Shoplifting033_x264,645,700,A,table_item,left,table_handling,partial,unreviewed,Hand passes over object then moves away from table.
+Shoplifting033_x264,700,782,A,unknown,left,pocket_approach,partial,unreviewed,Hand moves to shorts pocket area. Object continuity unclear.
+Shoplifting037_x264,300,790,A,small_item,both,inspection,partial,unreviewed,Small object manipulated above tray. Exact piece unclear.
+Shoplifting049_x264,1110,1201,A,white_box,both,inspection,visible,unreviewed,White rectangular box handled in front of glass case.
+Shoplifting049_x264,1240,1306,A,white_box,left,pocket_approach,partial,unreviewed,White rectangle at hip becomes obscured near pocket. Final placement unknown.
