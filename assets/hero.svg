@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="Retail Theft Behaviour Detector — it doesn't just watch people, it learns the store">
+  <rect width="1200" height="360" rx="18" fill="#101418"/>
+  <!-- shelf lines, background -->
+  <g stroke="#232a31" stroke-width="2">
+    <path d="M640 300 H1160 M640 248 H1160 M640 196 H1160"/>
+    <path d="M700 300 V150 M820 300 V150 M940 300 V150 M1060 300 V150"/>
+  </g>
+  <g fill="#1a2129">
+    <rect x="712" y="212" width="34" height="34" rx="3"/><rect x="756" y="212" width="34" height="34" rx="3"/>
+    <rect x="832" y="160" width="34" height="34" rx="3"/><rect x="876" y="212" width="34" height="34" rx="3"/>
+    <rect x="952" y="212" width="34" height="34" rx="3"/><rect x="996" y="160" width="34" height="34" rx="3"/>
+    <rect x="1072" y="212" width="34" height="34" rx="3"/>
+  </g>
+  <!-- skeleton shopper -->
+  <g stroke="#2dd4bf" stroke-width="5" stroke-linecap="round" fill="none">
+    <circle cx="900" cy="96" r="17" fill="#101418"/>
+    <path d="M900 113 V178"/>
+    <path d="M900 132 L852 168 L838 214"/>
+    <path d="M900 132 L946 160 L928 196"/>
+    <path d="M900 178 L868 238 L862 300"/>
+    <path d="M900 178 L934 234 L952 296"/>
+  </g>
+  <g fill="#2dd4bf">
+    <circle cx="900" cy="132" r="5"/><circle cx="852" cy="168" r="5"/><circle cx="946" cy="160" r="5"/>
+    <circle cx="900" cy="178" r="5"/><circle cx="868" cy="238" r="5"/><circle cx="934" cy="234" r="5"/>
+  </g>
+  <!-- the moment that matters: hand to pocket -->
+  <circle cx="928" cy="196" r="26" fill="none" stroke="#f5b544" stroke-width="3" stroke-dasharray="6 6"/>
+  <circle cx="928" cy="196" r="6" fill="#f5b544"/>
+  <path d="M954 182 L1018 140" stroke="#f5b544" stroke-width="2"/>
+  <text x="1026" y="136" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="17" fill="#f5b544">hand to pocket?</text>
+  <text x="1026" y="160" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="#9aa3ad">not enough on its own.</text>
+
+  <text x="64" y="92" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="19" letter-spacing="4" fill="#2dd4bf">RETAIL THEFT BEHAVIOUR DETECTOR</text>
+  <text x="62" y="158" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="47" font-weight="700" fill="#ece9e0">It doesn’t just watch people.</text>
+  <text x="62" y="214" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="47" font-weight="700" fill="#ece9e0">It learns the <tspan fill="#f5b544">store</tspan>.</text>
+  <text x="64" y="268" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="19" fill="#9aa3ad">Explainable CCTV behaviour alerts for a human reviewer.</text>
+  <text x="64" y="296" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="19" fill="#9aa3ad">Every alert says what it saw — and what innocent thing it might be.</text>
+  <rect x="64" y="316" width="196" height="3" rx="1.5" fill="#2dd4bf"/>
+</svg>

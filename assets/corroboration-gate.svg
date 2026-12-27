@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-label="The corroboration gate: hands in pockets alone stay below the alert bar; with an independent signal they alert">
+  <rect width="1200" height="420" rx="18" fill="#101418"/>
+  <g font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="48" y="56" font-size="26" font-weight="700" fill="#ece9e0">The corroboration gate — why browsing with hands in your coat doesn’t alert</text>
+
+    <!-- left panel -->
+    <rect x="48" y="84" width="528" height="288" rx="14" fill="#161c22" stroke="#262f38"/>
+    <text x="76" y="126" font-size="19" font-weight="700" fill="#ece9e0">Hand to pocket, again and again</text>
+    <text x="76" y="154" font-size="16" fill="#9aa3ad">hand_in_pocket · repeated_hand_to_body · stood_still</text>
+    <text x="76" y="178" font-size="16" fill="#9aa3ad">— the same movement described three ways = one family</text>
+    <rect x="76" y="216" width="472" height="26" rx="13" fill="#232a31"/>
+    <rect x="76" y="216" width="307" height="26" rx="13" fill="#5b8c7b"/>
+    <path d="M430 206 V252" stroke="#f5b544" stroke-width="3"/>
+    <text x="430" y="196" text-anchor="middle" font-size="15" fill="#f5b544">alert bar 0.75</text>
+    <text x="76" y="284" font-size="17" fill="#9aa3ad">risk capped at <tspan fill="#ece9e0" font-weight="700">0.65</tspan>, however often it repeats</text>
+    <text x="76" y="330" font-size="19" font-weight="700" fill="#2dd4bf">→ no alert. That’s just a shopper.</text>
+
+    <!-- right panel -->
+    <rect x="624" y="84" width="528" height="288" rx="14" fill="#161c22" stroke="#f5b544" stroke-width="2"/>
+    <text x="652" y="126" font-size="19" font-weight="700" fill="#ece9e0">Same hand, plus an independent signal</text>
+    <text x="652" y="154" font-size="16" fill="#9aa3ad">item picked up 8 s before · crouching · scanning the aisle</text>
+    <text x="652" y="178" font-size="16" fill="#9aa3ad">— evidence that could not come from the same movement</text>
+    <rect x="652" y="216" width="472" height="26" rx="13" fill="#232a31"/>
+    <rect x="652" y="216" width="392" height="26" rx="13" fill="#f5b544"/>
+    <path d="M1006 206 V252" stroke="#ece9e0" stroke-width="3"/>
+    <text x="1006" y="196" text-anchor="middle" font-size="15" fill="#ece9e0">alert bar 0.75</text>
+    <text x="652" y="284" font-size="17" fill="#9aa3ad">risk <tspan fill="#ece9e0" font-weight="700">0.83</tspan> — and the alert names what corroborated it</text>
+    <text x="652" y="330" font-size="19" font-weight="700" fill="#f5b544">→ P2 alert, with “consider: …” attached.</text>
+  </g>
+</svg>

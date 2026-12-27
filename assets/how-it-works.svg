@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-label="How it works: watch, understand, corroborate, review — reviewer verdicts feed back">
+  <rect width="1200" height="430" rx="18" fill="#101418"/>
+  <text x="48" y="58" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#ece9e0">From camera feed to a decision a human can defend</text>
+
+  <g font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+    <!-- card 1 -->
+    <rect x="48" y="92" width="252" height="210" rx="14" fill="#161c22" stroke="#262f38"/>
+    <text x="72" y="134" font-size="15" letter-spacing="3" fill="#2dd4bf">1 · WATCH</text>
+    <text x="72" y="168" font-size="21" font-weight="700" fill="#ece9e0">Skeletons, not faces</text>
+    <text x="72" y="198" font-size="16" fill="#9aa3ad">YOLOv8-pose + ByteTrack</text>
+    <text x="72" y="222" font-size="16" fill="#9aa3ad">give one track per person.</text>
+    <text x="72" y="254" font-size="16" fill="#9aa3ad">No faces, clothing, skin</text>
+    <text x="72" y="278" font-size="16" fill="#9aa3ad">tone or identity are used.</text>
+
+    <!-- card 2 -->
+    <rect x="332" y="92" width="252" height="210" rx="14" fill="#161c22" stroke="#262f38"/>
+    <text x="356" y="134" font-size="15" letter-spacing="3" fill="#2dd4bf">2 · UNDERSTAND</text>
+    <text x="356" y="168" font-size="21" font-weight="700" fill="#ece9e0">Named behaviours</text>
+    <text x="356" y="198" font-size="16" fill="#9aa3ad">Kinesic cues (hand to</text>
+    <text x="356" y="222" font-size="16" fill="#9aa3ad">pocket, scanning, crouching),</text>
+    <text x="356" y="254" font-size="16" fill="#9aa3ad">store zones, hand-offs —</text>
+    <text x="356" y="278" font-size="16" fill="#9aa3ad">plus a GBM / GRU model.</text>
+
+    <!-- card 3 -->
+    <rect x="616" y="92" width="252" height="210" rx="14" fill="#161c22" stroke="#f5b544" stroke-width="2"/>
+    <text x="640" y="134" font-size="15" letter-spacing="3" fill="#f5b544">3 · CORROBORATE</text>
+    <text x="640" y="168" font-size="21" font-weight="700" fill="#ece9e0">One cue never alerts</text>
+    <text x="640" y="198" font-size="16" fill="#9aa3ad">The same movement counted</text>
+    <text x="640" y="222" font-size="16" fill="#9aa3ad">three ways is still one</text>
+    <text x="640" y="254" font-size="16" fill="#9aa3ad">piece of evidence. It needs</text>
+    <text x="640" y="278" font-size="16" fill="#9aa3ad">an independent second signal.</text>
+
+    <!-- card 4 -->
+    <rect x="900" y="92" width="252" height="210" rx="14" fill="#161c22" stroke="#262f38"/>
+    <text x="924" y="134" font-size="15" letter-spacing="3" fill="#2dd4bf">4 · REVIEW</text>
+    <text x="924" y="168" font-size="21" font-weight="700" fill="#ece9e0">A human decides</text>
+    <text x="924" y="198" font-size="16" fill="#9aa3ad">Alert + storyboard +</text>
+    <text x="924" y="222" font-size="16" fill="#9aa3ad">“consider: innocent</text>
+    <text x="924" y="254" font-size="16" fill="#9aa3ad">explanations”. It never</text>
+    <text x="924" y="278" font-size="16" fill="#9aa3ad">acts on its own.</text>
+
+    <g stroke="#2dd4bf" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M306 197 H326 M318 189 L328 197 L318 205"/>
+      <path d="M590 197 H610 M602 189 L612 197 L602 205"/>
+      <path d="M874 197 H894 M886 189 L896 197 L886 205"/>
+    </g>
+
+    <!-- feedback loop -->
+    <path d="M1026 302 V356 H742 V310" stroke="#f5b544" stroke-width="2.5" fill="none" stroke-dasharray="7 6"/>
+    <path d="M734 322 L742 308 L750 322" stroke="#f5b544" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <text x="884" y="384" text-anchor="middle" font-size="16" fill="#f5b544">reviewer verdicts (confirmed / innocent / unsure) tune the threshold — suggested, never auto-applied</text>
+  </g>
+</svg>

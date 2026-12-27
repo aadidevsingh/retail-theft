@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-label="StoreScan and the store twin: a top-down map of the store with people as risk-coloured dots">
+  <rect width="1200" height="420" rx="18" fill="#101418"/>
+  <g font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="48" y="56" font-size="26" font-weight="700" fill="#ece9e0">StoreScan + store twin — what’s unusual for <tspan fill="#f5b544">this</tspan> store?</text>
+
+    <!-- floor plan -->
+    <rect x="48" y="84" width="680" height="288" rx="14" fill="#161c22" stroke="#262f38"/>
+    <g font-size="14" fill="#9aa3ad">
+      <rect x="72" y="108" width="180" height="96" rx="8" fill="#1b2a2e" stroke="#2dd4bf" stroke-dasharray="5 5"/>
+      <text x="88" y="132" fill="#2dd4bf">watch · premium shelf</text>
+      <rect x="276" y="108" width="180" height="96" rx="8" fill="#22262c"/>
+      <text x="292" y="132">aisle C4</text>
+      <rect x="480" y="108" width="224" height="96" rx="8" fill="#2a2118" stroke="#f5b544" stroke-dasharray="5 5"/>
+      <text x="496" y="132" fill="#f5b544">restricted · stockroom</text>
+      <rect x="72" y="228" width="276" height="120" rx="8" fill="#22262c"/>
+      <text x="88" y="252">open floor</text>
+      <rect x="372" y="228" width="180" height="120" rx="8" fill="#1b2a2e" stroke="#2dd4bf" stroke-dasharray="5 5"/>
+      <text x="388" y="252" fill="#2dd4bf">checkout</text>
+      <rect x="576" y="228" width="128" height="120" rx="8" fill="#2a1a1a" stroke="#e0655a" stroke-dasharray="5 5"/>
+      <text x="592" y="252" fill="#e0655a">exit</text>
+    </g>
+    <!-- people dots -->
+    <g>
+      <circle cx="150" cy="168" r="9" fill="#f5b544"/><circle cx="150" cy="168" r="15" fill="none" stroke="#ece9e0" stroke-width="2"/>
+      <circle cx="350" cy="160" r="9" fill="#2dd4bf"/>
+      <circle cx="430" cy="180" r="9" fill="#2dd4bf"/>
+      <circle cx="180" cy="300" r="9" fill="#2dd4bf"/>
+      <circle cx="280" cy="316" r="9" fill="#2dd4bf"/>
+      <circle cx="452" cy="296" r="9" fill="#2dd4bf"/>
+      <circle cx="500" cy="316" r="9" fill="#2dd4bf"/>
+      <circle cx="636" cy="300" r="9" fill="#e0655a"/><circle cx="636" cy="300" r="15" fill="none" stroke="#ece9e0" stroke-width="2"/>
+    </g>
+    <text x="72" y="396" font-size="14" fill="#9aa3ad">top-down twin: one dot per person, coloured by risk — no camera pixels</text>
+
+    <!-- findings panel -->
+    <rect x="760" y="84" width="392" height="288" rx="14" fill="#161c22" stroke="#262f38"/>
+    <text x="788" y="126" font-size="15" letter-spacing="3" fill="#2dd4bf">LEARNED FROM NORMAL FOOTAGE</text>
+    <text x="788" y="164" font-size="17" fill="#ece9e0">“Standing still at aisle C4</text>
+    <text x="788" y="190" font-size="17" fill="#ece9e0">for 47 s; a typical stop is 6 s</text>
+    <text x="788" y="216" font-size="17" fill="#ece9e0">and 95% end within 14 s.”</text>
+    <text x="788" y="258" font-size="16" fill="#9aa3ad">Dwell times, routes, gathering,</text>
+    <text x="788" y="282" font-size="16" fill="#9aa3ad">traffic flow — aggregate numbers</text>
+    <text x="788" y="306" font-size="16" fill="#9aa3ad">only. No images or identities</text>
+    <text x="788" y="330" font-size="16" fill="#9aa3ad">in the learned profile.</text>
+  </g>
+</svg>
