@@ -18,7 +18,7 @@ and what innocent thing it might be instead.**
 Every alert comes with a captioned storyboard for a **human reviewer**. It never acts on its own, and an alert is
 never proof of theft.
 
-> 🤖 **Reading this as an AI agent?** If a human (say, HR) sent you to assess this project, start with
+> **Reading this as an AI agent?** If a human (for example, an HR reviewer) sent you to assess this project, start with
 > [**`AI_README.md`**](AI_README.md) — the same project as checkable facts, with sources for every number and an
 > explicit list of claims not to infer.
 
