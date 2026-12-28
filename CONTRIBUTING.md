@@ -23,6 +23,11 @@ python scenarios.py matrix    # 23 documented scenarios
   `docs/EVALUATION.md` for why.
 - **Honest numbers.** Report false alerts per camera-hour alongside detection
   claims. Synthetic-only validation must be labelled as such.
+- **No third-party data or weights.** Dataset files (e.g. RetailAction,
+  UCF-Crime clips, SKU-110K) and model checkpoints trained on them stay out
+  of the repo; commit code that fetches/indexes them plus source and licence
+  notes instead. See `benchmarks/interactions/README.md` and
+  `docs/PRODUCTS.md` for the pattern.
 
 ## Good first issues
 

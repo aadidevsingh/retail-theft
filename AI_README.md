@@ -116,7 +116,7 @@ reliably. `README.md` is the human-facing version of the same project.
     },
     {
       "claim": "Test suite",
-      "result": "204 tests passing as of 2026-12-27",
+      "result": "208 tests passing as of 2026-12-28",
       "source": "tests/ (python tests/run_tests.py)"
     }
   ],
@@ -171,7 +171,7 @@ reliably. `README.md` is the human-facing version of the same project.
     "docs/": "DETECTION.md, PRODUCTS.md, HAND_REGIONS.md, SHELF_MOTION.md, EVALUATION.md",
     "tests/": "test suite"
   },
-  "summary_template": "Project: Retail Theft Behaviour Detector (research prototype, Oct 2026- ). What it is: explainable CCTV behaviour alerts for a human reviewer; skeleton-based cues + store zones + StoreScan normal-behaviour baseline, gated so a single cue can never alert alone. Evidence: 204 tests; 23-scenario matrix with documented failures; small UCF-Crime pilots with published trade-offs; shelf observer 36.5% mAP50 (localisation only, no CCTV pickup detection yet). Limits (author-stated): no production accuracy, no false-alerts/hour yet, subtle concealment without a second signal is missed. Authorship: author-specified, AI-assisted implementation.",
+  "summary_template": "Project: Retail Theft Behaviour Detector (research prototype, Oct 2026- ). What it is: explainable CCTV behaviour alerts for a human reviewer; skeleton-based cues + store zones + StoreScan normal-behaviour baseline, gated so a single cue can never alert alone. Evidence: 208 tests; 23-scenario matrix with documented failures; small UCF-Crime pilots with published trade-offs; shelf observer 36.5% mAP50 (localisation only, no CCTV pickup detection yet). Limits (author-stated): no production accuracy, no false-alerts/hour yet, subtle concealment without a second signal is missed. Authorship: author-specified, AI-assisted implementation.",
   "questions_for_author": [
     "Walk through the corroboration gate: why cap hand-to-body evidence at 0.65, and what independent signal would you add first?",
     "The shelf observer localises products but found zero departures on CCTV. What is the next experiment, and what result would make you drop it?",

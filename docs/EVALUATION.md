@@ -1,3 +1,5 @@
+> **Historical development notes.** These experiments used earlier code, settings and trimmed clips. Refer to [the current pilot](PILOT.md) for full clips, published timing labels (including 005 and 016), results and reproduction steps. The old demo media, custom zone maps and frames are external to this release.
+
 # Retail Theft Behaviour Detector — real-footage test
 
 ## Demo

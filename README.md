@@ -99,7 +99,7 @@ python scenarios.py run        # 23 situations: what the system does in each, in
 python scenarios.py gallery --out gallery.mp4   # video tour, incl. a thief among ten shoppers
 python demo_video.py           # two-person demo with live behaviour panel
 python selftest.py             # whole pipeline end to end
-python tests/run_tests.py      # 204 tests
+python tests/run_tests.py      # 208 tests
 ```
 
 Live detection on real footage additionally needs `requirements.txt` (Ultralytics) and your own weights/footage —
@@ -236,7 +236,7 @@ Tune cue thresholds without code: `python -m rtd.cues > cues.json`, edit, pass `
 | `eval/` | clip manifest, batch runner, alerts-per-camera-hour metrics |
 | `benchmark.py`, `benchmarks/` | pilot result summaries (no dataset files) |
 | `scenarios.py`, `demo_video.py`, `selftest.py` | scenario matrix, demo, synthetic end-to-end check |
-| `tests/` | 204 tests — `python tests/run_tests.py` |
+| `tests/` | 208 tests — `python tests/run_tests.py` |
 | `AI_README.md` | this project stated for AI agents / automated reviewers |
 
 ## Docs
