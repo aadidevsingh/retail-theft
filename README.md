@@ -245,6 +245,8 @@ Tune cue thresholds without code: `python -m rtd.cues > cues.json`, edit, pass `
 - [`docs/PRODUCTS.md`](docs/PRODUCTS.md) — shelf observer: what it can and cannot do yet
 - [`docs/HAND_REGIONS.md`](docs/HAND_REGIONS.md) · [`docs/SHELF_MOTION.md`](docs/SHELF_MOTION.md) — negative experiments, kept honest
 - [`docs/EVALUATION.md`](docs/EVALUATION.md) — real-footage evaluation and the corroboration-gate before/after
+- [`docs/PILOT.md`](docs/PILOT.md) · [`docs/PROTOCOL.md`](docs/PROTOCOL.md) — 12-clip CCTV pilot decision and how to reproduce it
+- [`docs/CLIP028.md`](docs/CLIP028.md) · [`docs/RECOVERY.md`](docs/RECOVERY.md) — why the shelf observer found no departures on clip 028, and the occlusion-recovery audit
 - [`benchmarks/interactions/README.md`](benchmarks/interactions/README.md) — RetailAction interaction tooling and licence
 - [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
