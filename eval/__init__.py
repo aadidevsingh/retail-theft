@@ -6,7 +6,9 @@ of those were real? It is built in small pieces:
 
 - ``eval.manifest``  -- which clips to evaluate, described in one JSON file
 - ``eval.runner``    -- run a detector over every clip, collect alerts as JSONL
-- metrics / ground truth / reports land in later slices
+- ``eval.metrics``   -- alerts per camera-hour, per-label split, cooldown
+- ``eval.ucf_pilot`` -- committed UCF-Crime pilot benchmark in harness form
+- ground truth / reports land in later slices
 
 A manifest (see ``manifest.schema.json`` and ``manifest.example.json``)
 lists clips with a stable ``id``, a ``path`` (video or pre-extracted
