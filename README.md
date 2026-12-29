@@ -99,7 +99,7 @@ python scenarios.py run        # 23 situations: what the system does in each, in
 python scenarios.py gallery --out gallery.mp4   # video tour, incl. a thief among ten shoppers
 python demo_video.py           # two-person demo with live behaviour panel
 python selftest.py             # whole pipeline end to end
-python tests/run_tests.py      # 208 tests
+python tests/run_tests.py      # 218 tests
 ```
 
 Live detection on real footage additionally needs `requirements.txt` (Ultralytics) and your own weights/footage —
@@ -172,7 +172,10 @@ the point of them.
 | Experiments that didn't work | Hand-region crops and shelf-motion checks produced no departure signal (a frozen-aisle control beat live footage). Documented, kept out of scoring | [`docs/HAND_REGIONS.md`](docs/HAND_REGIONS.md), [`docs/SHELF_MOTION.md`](docs/SHELF_MOTION.md) |
 
 **Not measured yet:** precision/recall in a real store and false alerts per camera-hour. The evaluation harness
-for that (`eval/`: clip manifest, batch runner, alerts-per-camera-hour) is built and being extended. No
+for that (`eval/`: clip manifest, batch runner, alerts-per-camera-hour) now has its first summary of the 12-clip
+pilot ([`eval/results/ucf-pilot-threshold-0.75.json`](eval/results/ucf-pilot-threshold-0.75.json), converted from
+the committed benchmark, not fresh inference): 5 alerts over 0.1885 camera-hours across theft and normal footage,
+0 on the 194.2 sampled seconds of normal footage — far too little normal footage for a false-alert rate. No
 commercial-readiness or production-accuracy claim is made anywhere in this repo.
 
 ## Privacy, by design
@@ -233,10 +236,10 @@ Tune cue thresholds without code: `python -m rtd.cues > cues.json`, edit, pass `
 | `rtd/feedback.py`, `review.py` | reviewer verdicts, precision, suggested threshold |
 | `rtd/evidence.py`, `rtd/report.py` | storyboard + HTML review page |
 | `rtd/twin.py` | top-down store-twin panel |
-| `eval/` | clip manifest, batch runner, alerts-per-camera-hour metrics |
+| `eval/` | clip manifest, batch runner, alerts-per-camera-hour metrics, UCF pilot adapter + first results |
 | `benchmark.py`, `benchmarks/` | pilot result summaries (no dataset files) |
 | `scenarios.py`, `demo_video.py`, `selftest.py` | scenario matrix, demo, synthetic end-to-end check |
-| `tests/` | 208 tests — `python tests/run_tests.py` |
+| `tests/` | 218 tests — `python tests/run_tests.py` |
 | `AI_README.md` | this project stated for AI agents / automated reviewers |
 
 ## Docs

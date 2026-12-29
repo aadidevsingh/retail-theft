@@ -1,0 +1,177 @@
+{
+  "name": "UCF-Crime pilot, rule threshold 0.75",
+  "threshold": 0.75,
+  "provenance": "Converted by eval/ucf_pilot.py from the committed pilot benchmark (benchmarks/ucf/results.json + sources.csv), which replayed YOLOv8n-pose + ByteTrack + behavioural rules over the clips. This report is not fresh inference and no footage is in the repository; see docs/PILOT.md and docs/PROTOCOL.md to reproduce the benchmark run.",
+  "clips": [
+    {
+      "id": "Normal_Videos_003_x264",
+      "label": "normal",
+      "duration_s": 94.1,
+      "path": "videos/normal/Normal_Videos_003_x264.mp4"
+    },
+    {
+      "id": "Normal_Videos_006_x264",
+      "label": "normal",
+      "duration_s": 15.0,
+      "path": "videos/normal/Normal_Videos_006_x264.mp4"
+    },
+    {
+      "id": "Normal_Videos_010_x264",
+      "label": "normal",
+      "duration_s": 35.1,
+      "path": "videos/normal/Normal_Videos_010_x264.mp4"
+    },
+    {
+      "id": "Normal_Videos_014_x264",
+      "label": "normal",
+      "duration_s": 50.0,
+      "path": "videos/normal/Normal_Videos_014_x264.mp4"
+    },
+    {
+      "id": "Shoplifting001_x264",
+      "label": "theft",
+      "duration_s": 144.8,
+      "path": "videos/theft/Shoplifting001_x264.mp4"
+    },
+    {
+      "id": "Shoplifting005_x264",
+      "label": "theft",
+      "duration_s": 65.6,
+      "path": "videos/theft/Shoplifting005_x264.mp4"
+    },
+    {
+      "id": "Shoplifting010_x264",
+      "label": "theft",
+      "duration_s": 91.2,
+      "path": "videos/theft/Shoplifting010_x264.mp4"
+    },
+    {
+      "id": "Shoplifting016_x264",
+      "label": "theft",
+      "duration_s": 49.5,
+      "path": "videos/theft/Shoplifting016_x264.mp4"
+    },
+    {
+      "id": "Shoplifting017_x264",
+      "label": "theft",
+      "duration_s": 15.3,
+      "path": "videos/theft/Shoplifting017_x264.mp4"
+    },
+    {
+      "id": "Shoplifting022_x264",
+      "label": "theft",
+      "duration_s": 73.1,
+      "path": "videos/theft/Shoplifting022_x264.mp4"
+    },
+    {
+      "id": "Shoplifting031_x264",
+      "label": "theft",
+      "duration_s": 14.9,
+      "path": "videos/theft/Shoplifting031_x264.mp4"
+    },
+    {
+      "id": "Shoplifting033_x264",
+      "label": "theft",
+      "duration_s": 30.0,
+      "path": "videos/theft/Shoplifting033_x264.mp4"
+    }
+  ],
+  "alerts": [
+    {
+      "clip_id": "Shoplifting001_x264",
+      "label": "theft",
+      "time_s": 32.3
+    },
+    {
+      "clip_id": "Shoplifting001_x264",
+      "label": "theft",
+      "time_s": 60.5
+    },
+    {
+      "clip_id": "Shoplifting016_x264",
+      "label": "theft",
+      "time_s": 23.0
+    },
+    {
+      "clip_id": "Shoplifting022_x264",
+      "label": "theft",
+      "time_s": 68.1
+    },
+    {
+      "clip_id": "Shoplifting031_x264",
+      "label": "theft",
+      "time_s": 11.3
+    }
+  ],
+  "summary": {
+    "clips": 12,
+    "duration_s": 678.6,
+    "camera_hours": 0.1885,
+    "cooldown_s": 0.0,
+    "alerts_raw": 5,
+    "alerts": 5,
+    "alerts_per_camera_hour": 26.52519893899204,
+    "alerts_per_clip": {
+      "Normal_Videos_003_x264": 0,
+      "Normal_Videos_006_x264": 0,
+      "Normal_Videos_010_x264": 0,
+      "Normal_Videos_014_x264": 0,
+      "Shoplifting001_x264": 2,
+      "Shoplifting005_x264": 0,
+      "Shoplifting010_x264": 0,
+      "Shoplifting016_x264": 1,
+      "Shoplifting017_x264": 0,
+      "Shoplifting022_x264": 1,
+      "Shoplifting031_x264": 1,
+      "Shoplifting033_x264": 0
+    },
+    "per_label": {
+      "normal": {
+        "clips": 4,
+        "duration_s": 194.2,
+        "alerts": 0,
+        "alerts_per_camera_hour": 0.0
+      },
+      "theft": {
+        "clips": 8,
+        "duration_s": 484.4,
+        "alerts": 5,
+        "alerts_per_camera_hour": 37.15937241948803
+      }
+    }
+  },
+  "benchmark_metrics": {
+    "weak_positive_clips": 0,
+    "main_alerts": 5,
+    "videos": 12,
+    "footage_hours": 0.18850000000000003,
+    "normal_footage_hours": 0.05394444444444444,
+    "incidents": 10,
+    "caught": 3,
+    "recall": 0.3,
+    "median_delay_s": 7.300000000000001,
+    "false_alerts": 2,
+    "false_alerts_per_hour": 10.610079575596815,
+    "false_alerts_normal_footage": 0,
+    "false_alerts_per_hour_normal": 0.0,
+    "false_by_trigger": {
+      "repeated_hand_to_body": 1,
+      "hand_at_waist": 1
+    },
+    "worst_videos": [
+      [
+        "Shoplifting001_x264",
+        1
+      ],
+      [
+        "Shoplifting022_x264",
+        1
+      ]
+    ]
+  },
+  "caveats": [
+    "Convenience sample of 12 clips including development clips 005 and 016; not an estimate for unseen stores.",
+    "Normal footage totals 194.2 sampled seconds, so the normal-label alert rate is uninformative as a false-alerts-per-camera-hour figure.",
+    "Alerts per camera-hour across all footage mixes matched and unmatched alerts on theft clips; matched/unmatched counts are in benchmark_metrics (3 s tolerance)."
+  ]
+}
