@@ -8,7 +8,8 @@ of those were real? It is built in small pieces:
 - ``eval.runner``    -- run a detector over every clip, collect alerts as JSONL
 - ``eval.metrics``   -- alerts per camera-hour, per-label split, cooldown
 - ``eval.ucf_pilot`` -- committed UCF-Crime pilot benchmark in harness form
-- ground truth / reports land in later slices
+- ``eval.ground_truth`` -- labelled incident windows (clip, start, end)
+- reports land in later slices
 
 A manifest (see ``manifest.schema.json`` and ``manifest.example.json``)
 lists clips with a stable ``id``, a ``path`` (video or pre-extracted
@@ -19,5 +20,6 @@ absolute, so a manifest can travel with its dataset folder.
 """
 
 MANIFEST_VERSION = 1
+GROUND_TRUTH_VERSION = 1
 
-__all__ = ["MANIFEST_VERSION"]
+__all__ = ["MANIFEST_VERSION", "GROUND_TRUTH_VERSION"]

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "example - replace with your own labels",
+  "windows": [
+    {
+      "clip_id": "shoplifting-016",
+      "start_s": 21.0,
+      "end_s": 24.0,
+      "label": "theft",
+      "note": "example window for the example manifest clip"
+    }
+  ]
+}

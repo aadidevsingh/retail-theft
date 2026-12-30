@@ -1,0 +1,67 @@
+{
+  "$defs": {
+    "window": {
+      "additionalProperties": false,
+      "properties": {
+        "clip_id": {
+          "description": "Manifest clip id this window belongs to.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "end_s": {
+          "description": "Incident end, seconds into the clip; must be after start_s.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "label": {
+          "description": "Incident kind. Only theft for now; normal clips have no windows.",
+          "enum": [
+            "theft"
+          ]
+        },
+        "note": {
+          "description": "What the labeller saw, for audit.",
+          "type": "string"
+        },
+        "start_s": {
+          "description": "Incident start, seconds into the clip.",
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip_id",
+        "start_s",
+        "end_s"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "retail-theft/eval/ground_truth.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Labelled incident windows per clip. Normal clips have no windows; every alert on them is a false alert.",
+  "properties": {
+    "name": {
+      "description": "Human-readable labelling name, shown in reports.",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "description": "Ground-truth format version. Bump on breaking changes.",
+      "type": "integer"
+    },
+    "windows": {
+      "items": {
+        "$ref": "#/$defs/window"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "windows"
+  ],
+  "title": "Evaluation ground-truth windows",
+  "type": "object"
+}
