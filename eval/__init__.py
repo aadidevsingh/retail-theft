@@ -9,6 +9,7 @@ of those were real? It is built in small pieces:
 - ``eval.metrics``   -- alerts per camera-hour, per-label split, cooldown
 - ``eval.ucf_pilot`` -- committed UCF-Crime pilot benchmark in harness form
 - ``eval.ground_truth`` -- labelled incident windows (clip, start, end)
+- ``eval.matching`` -- one-to-one alert-to-window matching with tolerance
 - reports land in later slices
 
 A manifest (see ``manifest.schema.json`` and ``manifest.example.json``)
