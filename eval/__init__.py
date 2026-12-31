@@ -10,6 +10,7 @@ of those were real? It is built in small pieces:
 - ``eval.ucf_pilot`` -- committed UCF-Crime pilot benchmark in harness form
 - ``eval.ground_truth`` -- labelled incident windows (clip, start, end)
 - ``eval.matching`` -- one-to-one alert-to-window matching with tolerance
+- ``eval.precision_recall`` -- TP/FP/FN, precision, recall and F1
 - reports land in later slices
 
 A manifest (see ``manifest.schema.json`` and ``manifest.example.json``)
