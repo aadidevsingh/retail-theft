@@ -11,7 +11,7 @@ of those were real? It is built in small pieces:
 - ``eval.ground_truth`` -- labelled incident windows (clip, start, end)
 - ``eval.matching`` -- one-to-one alert-to-window matching with tolerance
 - ``eval.precision_recall`` -- TP/FP/FN, precision, recall and F1
-- reports land in later slices
+- ``eval.report`` -- markdown summary table from metrics and scores
 
 A manifest (see ``manifest.schema.json`` and ``manifest.example.json``)
 lists clips with a stable ``id``, a ``path`` (video or pre-extracted
