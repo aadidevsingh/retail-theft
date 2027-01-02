@@ -12,6 +12,7 @@ of those were real? It is built in small pieces:
 - ``eval.matching`` -- one-to-one alert-to-window matching with tolerance
 - ``eval.precision_recall`` -- TP/FP/FN, precision, recall and F1
 - ``eval.report`` -- markdown summary table from metrics and scores
+- ``eval.false_alerts`` -- false alerts broken down by cue family
 
 A manifest (see ``manifest.schema.json`` and ``manifest.example.json``)
 lists clips with a stable ``id``, a ``path`` (video or pre-extracted
