@@ -1,0 +1,34 @@
+{
+  "name": "Normal footage for false-alert measurement (UCF-Crime normal clips from the pilot)",
+  "version": 1,
+  "clips": [
+    {
+      "id": "Normal_Videos_003_x264",
+      "path": "../../videos/normal/Normal_Videos_003_x264.mp4",
+      "label": "normal",
+      "duration_s": 94.1,
+      "source": "UCF-Crime (Sultani, Chen & Shah, CVPR 2018), via the pilot benchmark; footage not in this repo, see docs/NORMAL_FOOTAGE.md"
+    },
+    {
+      "id": "Normal_Videos_006_x264",
+      "path": "../../videos/normal/Normal_Videos_006_x264.mp4",
+      "label": "normal",
+      "duration_s": 15.0,
+      "source": "UCF-Crime (Sultani, Chen & Shah, CVPR 2018), via the pilot benchmark; footage not in this repo, see docs/NORMAL_FOOTAGE.md"
+    },
+    {
+      "id": "Normal_Videos_010_x264",
+      "path": "../../videos/normal/Normal_Videos_010_x264.mp4",
+      "label": "normal",
+      "duration_s": 35.1,
+      "source": "UCF-Crime (Sultani, Chen & Shah, CVPR 2018), via the pilot benchmark; footage not in this repo, see docs/NORMAL_FOOTAGE.md"
+    },
+    {
+      "id": "Normal_Videos_014_x264",
+      "path": "../../videos/normal/Normal_Videos_014_x264.mp4",
+      "label": "normal",
+      "duration_s": 50.0,
+      "source": "UCF-Crime (Sultani, Chen & Shah, CVPR 2018), via the pilot benchmark; footage not in this repo, see docs/NORMAL_FOOTAGE.md"
+    }
+  ]
+}
