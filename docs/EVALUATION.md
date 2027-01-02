@@ -180,3 +180,50 @@ python detect.py --source clip005_segment.mp4 --mode rules --fps 10 --device cpu
 python tests/run_tests.py    # 146 passed
 python scenarios.py run      # 23/23 behave as documented
 ```
+
+---
+
+# First precision/recall numbers (eval harness) — added 2027-01-02
+
+The sections above predate temporal ground truth, so they claimed no
+precision/recall. The eval harness (`eval/`) now has labelled incident
+windows, alert-to-window matching and precision/recall computation, so
+the first scored numbers can be stated — with their limits attached.
+
+## Labelled-clip score (Shoplifting005 + Shoplifting016)
+
+- Ground truth: `eval/labels/ucf-shoplifting-005-016.json` — one theft
+  window per clip (005: 24–31 s, 016: 21–24 s), taken from the pilot
+  timing labels in `benchmarks/ucf/events.csv` (see `docs/PILOT.md`).
+- Alerts: the committed pilot run at rule threshold 0.75
+  (`eval/results/ucf-pilot-threshold-0.75.json`, converted from the
+  pilot benchmark, not fresh inference), restricted to these two
+  labelled clips. Matching tolerance ±3 s, one alert per window
+  (`eval/matching.py`).
+
+| TP | FP | FN | Precision | Recall | F1 |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0 | 1 | 1.000 | 0.500 | 0.667 |
+
+The single alert (016 at 23.0 s) lands inside its window; 005, the
+subtle clip, is the known clean miss described above. Read the counts,
+not just the ratios: precision 1.000 rests on **one alert**, and both
+clips are development clips used while tuning since 2026-12-19, so
+this is a harness sanity check, not held-out evidence and not an
+estimate for unseen stores.
+
+## Wider pilot context (12 clips, same threshold)
+
+Scoring only two clips hides the rest of the pilot, so for context:
+12 clips (8 theft, 4 normal), 678.6 s of footage, 5 alerts, none of
+them on the 194.2 s of normal footage. Against the pilot's 10 labelled
+events the benchmark matched 3 within ±3 s (recall 0.30, median delay
+7.3 s) with 2 unmatched alerts, triggered by `repeated_hand_to_body`
+and `hand_at_waist` — hand-to-body cues remain the false-alert source
+to watch. The normal footage is far too short for the 0 alerts to mean
+a low false-alerts-per-camera-hour rate; that needs hours of normal
+footage, which is the next evaluation step.
+
+Undefined ratios stay undefined in this harness (`n/a`, never 0 or 1),
+and every ratio is reported next to the counts it came from, so a
+flattering number cannot hide a tiny sample.
